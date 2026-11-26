@@ -24,11 +24,13 @@ const EURC_CHAINS = [
 export default function DepositModal({
   onClose,
   onSuccess: _onSuccess,
+  walletAddress,
 }: {
-  onClose:   () => void
-  onSuccess: () => void
+  onClose:       () => void
+  onSuccess:     () => void
+  walletAddress?: string | null
 }) {
-  const [address,        setAddress]        = useState<string | null>(null)
+  const [address,        setAddress]        = useState<string | null>(walletAddress ?? null)
   const [username,       setUsername]       = useState<string | null>(null)
   const [copied,         setCopied]         = useState(false)
   const [copiedUsername, setCopiedUsername] = useState(false)
@@ -54,13 +56,18 @@ export default function DepositModal({
   const settlementEta = token === 'EURC' ? 'up to 20 minutes' : 'a few minutes'
 
   useEffect(() => {
-    fetch('/api/wallet/balance')
-      .then((r) => r.json())
-      .then((d) => { if (d.address) setAddress(d.address) })
+    // If the parent already has the wallet address, skip the extra round-trip
+    if (!walletAddress) {
+      fetch('/api/wallet/balance')
+        .then((r) => r.json())
+        .then((d) => { if (d.address) setAddress(d.address) })
+        .catch(() => {/* address stays null — QR stays blank, user can retry */})
+    }
     fetch('/api/account/settings')
       .then((r) => r.json())
       .then((d) => { if (d.user?.username) setUsername(d.user.username) })
-  }, [])
+      .catch(() => {})
+  }, [walletAddress])
 
   // Reset chain when token changes if current chain unsupported
   useEffect(() => {

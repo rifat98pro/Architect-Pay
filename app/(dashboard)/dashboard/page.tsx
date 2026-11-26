@@ -249,7 +249,7 @@ export default function DashboardPage() {
       </div>
 
       {depositOpen && (
-        <DepositModal onClose={() => setDepositOpen(false)} onSuccess={refresh} />
+        <DepositModal onClose={() => setDepositOpen(false)} onSuccess={refresh} walletAddress={wallet?.address} />
       )}
       {onrampOpen && (
         <OnrampModal onClose={() => setOnrampOpen(false)} onSuccess={refresh} />

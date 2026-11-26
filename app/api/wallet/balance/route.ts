@@ -5,6 +5,7 @@ import { createCircleWallet, getWalletBalance, getWalletBalances, getAllChainBal
 import { CCTP_SOURCE_CHAINS, type CctpSourceChain } from '@/lib/cctp-chains'
 
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
 export async function GET() {
   const user = await getUserFromRequest()
@@ -46,10 +47,14 @@ export async function GET() {
   const missingChains = CCTP_SOURCE_CHAINS.filter((c) => !knownChains.has(c))
 
   if (missingChains.length > 0) {
-    const discovered = await syncChainWallets(wallet.id, wallet.circleWalletId, wallet.walletSetId)
-    // Merge discovered wallets into chainWallets list
-    for (const cw of discovered) {
-      if (!knownChains.has(cw.chain)) wallet.chainWallets.push(cw)
+    try {
+      const discovered = await syncChainWallets(wallet.id, wallet.circleWalletId, wallet.walletSetId)
+      // Merge discovered wallets into chainWallets list
+      for (const cw of discovered) {
+        if (!knownChains.has(cw.chain)) wallet.chainWallets.push(cw)
+      }
+    } catch (err) {
+      console.error('[wallet/balance] syncChainWallets failed (non-fatal)', err)
     }
   }
 
@@ -62,10 +67,10 @@ export async function GET() {
   }
 
   const [balances, arcTokenBalances, eurcBase] = await Promise.all([
-    getAllChainBalances(wallet.circleWalletId, chainWalletIds),
-    getWalletBalances(wallet.circleWalletId),
+    getAllChainBalances(wallet.circleWalletId, chainWalletIds).catch(() => ({} as Record<string, string>)),
+    getWalletBalances(wallet.circleWalletId).catch(() => ({ usdc: '0', eurc: '0' })),
     chainWalletIds['BASE-SEPOLIA']
-      ? getWalletBalances(chainWalletIds['BASE-SEPOLIA']!)
+      ? getWalletBalances(chainWalletIds['BASE-SEPOLIA']!).catch(() => ({ usdc: '0', eurc: '0' }))
       : Promise.resolve({ usdc: '0', eurc: '0' }),
   ])
 
