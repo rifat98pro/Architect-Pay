@@ -221,7 +221,7 @@ export async function mintFromAttestation({
     walletId:        receiverWalletId,
     contractAddress: destTransmitter,
     callData:        encodeFunctionData({ abi: [RECEIVE_MESSAGE_ABI], functionName: 'receiveMessage', args: [message as `0x${string}`, attestation as `0x${string}`] }),
-    feeLevel:        destChain ? feeLevelFor(destChain) : 'MEDIUM',
+    feeLevel:        destChain ? feeLevelFor(destChain) : 'LOW',
   })
   const mintTxHash = await waitForTransaction(mintTxId).catch((e: Error) => { throw new Error(`[mint-receiveMessage] ${e.message}`) })
   console.log(`[cctp] mint confirmed: ${mintTxHash}`)
@@ -535,7 +535,7 @@ export async function cctpMint({
     walletId:        receiverWalletId,
     contractAddress: destTransmitter,
     callData:        encodeFunctionData({ abi: [RECEIVE_MESSAGE_ABI], functionName: 'receiveMessage', args: [message as `0x${string}`, attestation as `0x${string}`] }),
-    feeLevel:        destChain ? feeLevelFor(destChain) : 'MEDIUM',
+    feeLevel:        destChain ? feeLevelFor(destChain) : 'LOW',
   })
   const mintTxHash = await waitForTransaction(mintTxId).catch((e: Error) => { throw new Error(`[mint-receiveMessage] ${e.message}`) })
   console.log(`[cctp] mint confirmed: ${mintTxHash}`)

@@ -1,0 +1,38 @@
+diff --git a/node_modules/@circle-fin/adapter-circle-wallets/index.cjs b/node_modules/@circle-fin/adapter-circle-wallets/index.cjs
+index 877774a..7aaee18 100644
+--- a/node_modules/@circle-fin/adapter-circle-wallets/index.cjs
++++ b/node_modules/@circle-fin/adapter-circle-wallets/index.cjs
+@@ -9214,6 +9214,7 @@ const getTransactionParam = (params)=>{
+                 baseUrl: options.baseUrl
+             },
+             chain: chainId,
++            defaultFeeLevel: options.feeLevel ?? options.defaultFeeLevel ?? 'LOW',
+             ...fallback !== undefined && {
+                 fallback
+             }
+diff --git a/node_modules/@circle-fin/adapter-circle-wallets/index.d.ts b/node_modules/@circle-fin/adapter-circle-wallets/index.d.ts
+index 63fc904..be69cbe 100644
+--- a/node_modules/@circle-fin/adapter-circle-wallets/index.d.ts
++++ b/node_modules/@circle-fin/adapter-circle-wallets/index.d.ts
+@@ -4813,6 +4813,9 @@ interface CircleWalletsAdapterOptions {
+      * @defaultValue `'https://api.circle.com'`
+      */
+     readonly baseUrl?: string;
++    /** Gas fee level for transactions. Defaults to 'LOW'. */
++    readonly feeLevel?: 'LOW' | 'MEDIUM' | 'HIGH';
++    readonly defaultFeeLevel?: 'LOW' | 'MEDIUM' | 'HIGH';
+ }
+ 
+ /**
+diff --git a/node_modules/@circle-fin/adapter-circle-wallets/index.mjs b/node_modules/@circle-fin/adapter-circle-wallets/index.mjs
+index 10bc302..661cf02 100644
+--- a/node_modules/@circle-fin/adapter-circle-wallets/index.mjs
++++ b/node_modules/@circle-fin/adapter-circle-wallets/index.mjs
+@@ -9212,6 +9212,7 @@ const getTransactionParam = (params)=>{
+                 baseUrl: options.baseUrl
+             },
+             chain: chainId,
++            defaultFeeLevel: options.feeLevel ?? options.defaultFeeLevel ?? 'LOW',
+             ...fallback !== undefined && {
+                 fallback
+             }

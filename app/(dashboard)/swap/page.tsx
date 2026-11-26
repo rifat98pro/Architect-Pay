@@ -199,10 +199,10 @@ export default function SwapPage() {
         {pending && (
           <div className="mb-3 rounded-xl bg-amber-900/20 border border-amber-800/40 px-4 py-3 text-sm">
             <div className="flex items-center gap-2 text-amber-400 font-medium mb-1.5">
-              <Clock className="h-4 w-4 shrink-0" /> Your swap is processing via CCTP
+              <Clock className="h-4 w-4 shrink-0" /> Your swap is processing
             </div>
             <p className="text-amber-400/80 text-xs leading-relaxed mb-2">
-              Cross-chain EURC transfers take <span className="font-semibold text-amber-300">up to 15 minutes</span> to arrive on the destination chain. Your funds are safe — the transaction is being processed via CCTP.
+              Your transaction is being confirmed on the Arc network. Funds will arrive shortly once confirmed.
             </p>
             <button
               type="button"
