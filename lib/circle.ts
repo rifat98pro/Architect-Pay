@@ -289,7 +289,7 @@ export async function executeContractCall({
   walletId,
   contractAddress,
   callData,
-  feeLevel = 'LOW',
+  feeLevel = 'HIGH',
   nativeValue,
 }: {
   walletId:        string

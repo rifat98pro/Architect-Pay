@@ -10,8 +10,7 @@ function buildCircleAdapter() {
   return createCircleWalletsAdapter({
     apiKey:       process.env.CIRCLE_API_KEY!,
     entitySecret: process.env.CIRCLE_ENTITY_SECRET!,
-    feeLevel:     'LOW',
-  } as Parameters<typeof createCircleWalletsAdapter>[0] & { feeLevel?: string })
+  })
 }
 
 
@@ -36,7 +35,7 @@ export async function depositToUnifiedBalance({
     from:              { adapter, chain: sourceChain, address: walletAddress },
     amount,
     token:             'USDC',
-    allowanceStrategy: 'permit',
+    allowanceStrategy: 'approve',
   })
 }
 
@@ -105,7 +104,7 @@ export async function swapTokens({
   toAddress?:    string
 }) {
   const adapter      = buildCircleAdapter()
-  const isCrossChain = Boolean(toChain && toChain !== chain)
+  const isCrossChain = toChain && toChain !== chain
 
   const params = {
     from:   { adapter, chain: chain as never, address: walletAddress },
@@ -113,13 +112,13 @@ export async function swapTokens({
     tokenOut,
     amountIn,
     ...(isCrossChain ? { to: { chain: toChain as never, recipientAddress: toAddress ?? walletAddress } } : {}),
-    config: { slippageBps: 100, allowanceStrategy: 'permit' },
+    config: { slippageBps: 100, allowanceStrategy: 'approve' },
   }
 
   const result = await kit.swap(params as never) as unknown as Record<string, unknown>
 
   // Cross-chain swaps start PENDING — try to wait up to 55s for completion
-  if (isCrossChain && (result?.progress as Record<string, unknown>)?.status === 'PENDING') {
+  if ((result?.progress as Record<string, unknown>)?.status === 'PENDING') {
     try {
       const finalStatus = await Promise.race([
         kit.waitForSwap({ result: result as never, apiKey: process.env.CIRCLE_API_KEY }),

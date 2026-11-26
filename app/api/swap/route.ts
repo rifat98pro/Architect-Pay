@@ -89,8 +89,8 @@ export async function POST(req: NextRequest) {
         tokenOut,
         amountIn:  swapAmountIn,
         chain:     CHAIN_MAP[srcChain],
-        toChain:   isCrossChain ? CHAIN_MAP[destChain] : undefined,
-        toAddress: isCrossChain ? destAddress : undefined,
+        toChain:   CHAIN_MAP[destChain],
+        toAddress: destAddress,
       })
     } catch (e) {
       swapError = e instanceof Error ? e.message : 'Swap failed'
