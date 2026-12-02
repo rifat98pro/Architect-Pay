@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { getUserFromRequest } from '@/lib/auth-server'
 import { db } from '@/lib/db'
 import { getAllChainBalances, sendUsdcPayment, getOrCreateChainWalletId, getWalletBalances } from '@/lib/circle'
-import { logPayrollRunOnChain } from '@/lib/architect-pay-contract'
+import { logPayrollRunOnChain, logFeeOnChain } from '@/lib/architect-pay-contract'
 import { cctpTransfer, cctpBurnFast } from '@/lib/cctp'
 import { CCTP_SOURCE_CHAINS, EURC_CCTP_CHAINS, HUB_CHAIN, type CctpSourceChain } from '@/lib/cctp-chains'
 import { computeAggregatePlan } from '@/lib/aggregate'
@@ -320,6 +320,7 @@ export async function POST(req: Request) {
             amount:       fee.toFixed(6),
             token,
           })
+          logFeeOnChain(hubWalletId!, fee.toFixed(6), token, 'payroll')
         } catch (feeErr) {
           console.error(`[payroll] ${token} fee transfer failed:`, feeErr)
         }

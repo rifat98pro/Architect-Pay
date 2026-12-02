@@ -1,7 +1,8 @@
 import { db } from '@/lib/db'
+import { logDepositOnChain } from '@/lib/architect-pay-contract'
 import { checkTransaction, getWalletBalances } from '@/lib/circle'
 import { cctpBurnFast, checkAttestationOnce, mintFromAttestation } from '@/lib/cctp'
-import { CCTP_SOURCE_CHAINS, EURC_CCTP_CHAINS, HUB_CHAIN, normalizeChain, type CctpSourceChain } from '@/lib/cctp-chains'
+import { CCTP_SOURCE_CHAINS, EURC_CCTP_CHAINS, HUB_CHAIN, CHAIN_LABEL, normalizeChain, type CctpSourceChain } from '@/lib/cctp-chains'
 
 // Deposits land on whichever chain the sender picked. Consolidating them onto the
 // hub is what lets the app show one balance per token and pay out instantly: Arc is
@@ -90,6 +91,7 @@ export async function mintPendingSweeps(limit: number, userId?: string): Promise
         destTransmitter:  sweep.destTransmitter,
       })
       await db.sweep.update({ where: { id: sweep.id }, data: { status: 'COMPLETED', mintTxHash, errorMessage: null } })
+      await recordSweepOnChain(sweep.userId, sweep.amount, sweep.token, sweep.chain)
       minted++
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Mint failed'
@@ -112,6 +114,32 @@ export async function mintPendingSweeps(limit: number, userId?: string): Promise
  * caller returns. EURC settles at hard finality and will not make the deadline —
  * those stay BURNED for the cron, which is the only reason the cron still exists.
  */
+/** A settled deposit is worth recording: it is how money actually reaches the hub.
+ *  Never allowed to throw - a sweep is complete whether or not its log succeeds. */
+async function recordSweepOnChain(
+  userId: string,
+  amount: string,
+  token:  string,
+  chain:  string,
+): Promise<void> {
+  try {
+    const wallet = await db.wallet.findUnique({
+      where:  { userId },
+      select: { circleWalletId: true, walletAddress: true },
+    })
+    if (!wallet) return
+    logDepositOnChain(
+      wallet.circleWalletId,
+      wallet.walletAddress,
+      amount,
+      token === 'EURC' ? 'EURC' : 'USDC',
+      CHAIN_LABEL[normalizeChain(chain) ?? 'ARC'],
+    )
+  } catch (err) {
+    console.error('[sweep] on-chain record failed:', err)
+  }
+}
+
 export async function finishSweep(sweepId: string, deadline: number): Promise<boolean> {
   const sweep = await db.sweep.findUnique({ where: { id: sweepId } })
   if (!sweep || sweep.status !== 'BURNED') return false
@@ -129,7 +157,8 @@ export async function finishSweep(sweepId: string, deadline: number): Promise<bo
           destTransmitter:  sweep.destTransmitter,
         })
         await db.sweep.update({ where: { id: sweepId }, data: { status: 'COMPLETED', mintTxHash, errorMessage: null } })
-          return true
+        await recordSweepOnChain(sweep.userId, sweep.amount, sweep.token, sweep.chain)
+        return true
       }
     } catch {
       // Transient. Keep polling until the deadline, then leave it for the cron.

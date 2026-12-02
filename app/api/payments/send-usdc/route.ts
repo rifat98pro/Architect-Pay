@@ -3,7 +3,7 @@ import { getUserFromRequest } from '@/lib/auth-server'
 import { db } from '@/lib/db'
 import { getAllChainBalances, sendUsdcPayment, waitForTransaction, getOrCreateChainWalletId, waitForTokenBalance, getWalletBalances } from '@/lib/circle'
 import { paymentLimiter, checkRateLimit } from '@/lib/ratelimit'
-import { logTokenPaymentOnChain } from '@/lib/architect-pay-contract'
+import { logTokenPaymentOnChain, logFeeOnChain } from '@/lib/architect-pay-contract'
 import { cctpTransfer } from '@/lib/cctp'
 import { CCTP_SOURCE_CHAINS, HUB_CHAIN, type CctpSourceChain } from '@/lib/cctp-chains'
 import { computeAggregatePlan } from '@/lib/aggregate'
@@ -246,6 +246,7 @@ export async function POST(req: NextRequest) {
         toAddress:    FEE_RECIPIENT,
         amount:       platformFee.toFixed(6),
       }).catch((e) => console.error('[send-usdc] fee collection failed:', e))
+      logFeeOnChain(wallet.circleWalletId, platformFee.toFixed(6), 'USDC', 'payment')
     }
 
     logTokenPaymentOnChain(wallet.circleWalletId, recipientAddress, amount, 'USDC', label)

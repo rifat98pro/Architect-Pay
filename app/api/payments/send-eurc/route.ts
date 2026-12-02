@@ -7,7 +7,7 @@ import { paymentLimiter, checkRateLimit } from '@/lib/ratelimit'
 import { EURC_CCTP_CHAINS, HUB_CHAIN, SOURCE_CHAIN_META, type EurcCctpChain } from '@/lib/cctp-chains'
 import { computeEurcAggregatePlan } from '@/lib/aggregate'
 import { calcFee, FEE_RECIPIENT } from '@/lib/fees'
-import { logTokenPaymentOnChain } from '@/lib/architect-pay-contract'
+import { logTokenPaymentOnChain, logFeeOnChain } from '@/lib/architect-pay-contract'
 import { resolvePaymentRecipient, executeInternalArcPayment } from '@/lib/recipient-resolver'
 import { z } from 'zod'
 
@@ -301,6 +301,7 @@ export async function POST(req: NextRequest) {
           amount:       platformFee.toFixed(6),
           token:        'EURC',
         }).catch((e) => console.error('[send-eurc] fee collection failed:', e))
+        logFeeOnChain(hubWalletId, platformFee.toFixed(6), 'EURC', 'payment')
       }
     }
 

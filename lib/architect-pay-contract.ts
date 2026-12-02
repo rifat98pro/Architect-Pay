@@ -1,5 +1,7 @@
+import { after } from 'next/server'
 import { encodeFunctionData } from 'viem'
 import { executeContractCall } from '@/lib/circle'
+import { FEE_RECIPIENT } from '@/lib/fees'
 
 // ArchitectPay registry on Arc mainnet, deployed 2 Dec 2026. The previous address
 // was an Arc *testnet* deployment that survived the mainnet migration: calls to a
@@ -30,6 +32,29 @@ const RECORD_PAYROLL_RUN_ABI = {
   outputs: [],
 }
 
+/**
+ * Records are written after the response, never during it: a payment must not wait
+ * on a log. But an un-awaited promise does NOT survive on a serverless host - the
+ * instance is frozen the moment the response is sent, killing the request to Circle
+ * mid-flight with no success, no error and nothing in the logs. after() keeps the
+ * invocation alive until the work actually finishes.
+ */
+function record(label: string, callData: string, walletId: string): void {
+  const task = async () => {
+    try {
+      await executeContractCall({ walletId, contractAddress: CONTRACT_ADDRESS, callData })
+    } catch (err) {
+      console.error(`[ArchitectPay] ${label} failed:`, err)
+    }
+  }
+  try {
+    after(task)
+  } catch {
+    // No request scope (a script or a test): run it inline rather than lose it.
+    void task()
+  }
+}
+
 // Fire-and-forget — logs payment on-chain without blocking the response
 export function logPaymentOnChain(
   walletId:         string,
@@ -43,8 +68,7 @@ export function logPaymentOnChain(
     functionName: 'recordPayment',
     args:         [recipientAddress as `0x${string}`, amountMicro, label],
   })
-  executeContractCall({ walletId, contractAddress: CONTRACT_ADDRESS, callData })
-    .catch((err) => console.error('[ArchitectPay] recordPayment failed:', err))
+  record('recordPayment', callData, walletId)
 }
 
 /**
@@ -73,6 +97,44 @@ export function logPayrollRunOnChain(
     functionName: 'recordPayrollRun',
     args:         [amountMicro, BigInt(employeeCount)],
   })
-  executeContractCall({ walletId, contractAddress: CONTRACT_ADDRESS, callData })
-    .catch((err) => console.error('[ArchitectPay] recordPayrollRun failed:', err))
+  record('recordPayrollRun', callData, walletId)
+}
+
+/**
+ * Movements that are not payments still matter for an auditable record, but the
+ * deployed registry only has recordPayment. Each one below encodes its kind in the
+ * label, so a reader can tell a swap from a deposit from a fee. Where there is no
+ * external counterparty the owner's own wallet stands in as the recipient.
+ */
+
+/** A swap has no counterparty: value stays with the owner, only its token changes. */
+export function logSwapOnChain(
+  walletId:     string,
+  ownerAddress: string,
+  amountIn:     string,
+  tokenIn:      'USDC' | 'EURC',
+  tokenOut:     'USDC' | 'EURC',
+): void {
+  logPaymentOnChain(walletId, ownerAddress, amountIn, `SWAP: ${tokenIn}>${tokenOut}`)
+}
+
+/** A deposit consolidating onto the hub: the owner pays themselves, across chains. */
+export function logDepositOnChain(
+  walletId:     string,
+  ownerAddress: string,
+  amount:       string,
+  token:        'USDC' | 'EURC',
+  fromChain:    string,
+): void {
+  logPaymentOnChain(walletId, ownerAddress, amount, `DEPOSIT: ${token} from ${fromChain}`)
+}
+
+/** Platform revenue. The transfer itself is already public; this labels it as ours. */
+export function logFeeOnChain(
+  walletId: string,
+  amount:   string,
+  token:    'USDC' | 'EURC',
+  source:   'payment' | 'payroll' | 'swap' | 'withdrawal',
+): void {
+  logPaymentOnChain(walletId, FEE_RECIPIENT, amount, `FEE: ${token} (${source})`)
 }

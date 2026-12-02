@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { swapTokens } from '@/lib/arc-kit'
 import { getChainWalletAddress, sendUsdcPayment } from '@/lib/circle'
 import { calcFee, FEE_RECIPIENT } from '@/lib/fees'
+import { logSwapOnChain, logFeeOnChain } from '@/lib/architect-pay-contract'
 import { z } from 'zod'
 
 export const dynamic     = 'force-dynamic'
@@ -77,6 +78,7 @@ export async function POST(req: NextRequest) {
           amount:       platformFee.toFixed(6),
           token:        tokenIn,
         })
+        logFeeOnChain(srcWalletId, platformFee.toFixed(6), tokenIn, 'swap')
       }
     }
 
@@ -116,6 +118,9 @@ export async function POST(req: NextRequest) {
       console.error('[swap]', swapError)
       return NextResponse.json({ error: swapError }, { status: 500 })
     }
+
+    // Swaps execute on the hub, so the Arc wallet is always the one that acted.
+    logSwapOnChain(wallet.circleWalletId, srcAddress, swapAmountIn, tokenIn, tokenOut)
 
     return NextResponse.json({ success: true, result: swapResult })
   } catch (err: unknown) {

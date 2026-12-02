@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getUserFromRequest } from '@/lib/auth-server'
 import { db } from '@/lib/db'
 import { sendUsdcPayment, waitForTransaction, getOrCreateChainWalletId } from '@/lib/circle'
-import { logPaymentOnChain } from '@/lib/architect-pay-contract'
+import { logPaymentOnChain, logFeeOnChain } from '@/lib/architect-pay-contract'
 import { cctpBurnFast } from '@/lib/cctp'
 import { CCTP_SOURCE_CHAINS, type CctpSourceChain } from '@/lib/cctp-chains'
 import { calcFee, FEE_RECIPIENT } from '@/lib/fees'
@@ -194,6 +194,7 @@ export async function POST(req: NextRequest) {
           amount:       platformFee.toFixed(6),
           token,
         }).catch((e) => console.error('[payments/send] fee collection failed:', e))
+        logFeeOnChain(wallet.circleWalletId, platformFee.toFixed(6), token, 'payment')
       }
 
       await db.payment.update({
