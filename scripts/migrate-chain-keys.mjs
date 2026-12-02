@@ -12,6 +12,9 @@ const TARGETS = [
   ['Sweep', 'chain'], ['ChainWallet', 'chain'],
   ['Payment', 'sourceChain'], ['Payment', 'destChain'],
   ['Employee', 'preferredChain'], ['PayrollEntry', 'paidChain'],
+  // Missed on the first pass, which left stale keys showing as phantom networks
+  // on the public metrics page.
+  ['SwapHistory', 'srcChain'], ['SwapHistory', 'destChain'],
 ]
 
 console.log(APPLY ? '*** APPLYING CHANGES ***\n' : 'DRY RUN - nothing will be written\n')

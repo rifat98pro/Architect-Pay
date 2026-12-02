@@ -354,9 +354,12 @@ export function NetworkActivityChart({ activity }: NetworkActivityProps) {
               key={item.chainKey}
               className="rounded-xl border border-white/5 bg-white/[0.02] p-3.5 transition-colors hover:border-white/10"
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 p-1">
+              {/* min-w-0 + truncate lets a long chain name shorten instead of
+                  shoving the figures out of alignment; shrink-0 and tabular-nums
+                  keep every card's numbers on the same grid whatever their width. */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/5 p-1">
                     <Image
                       src={icon}
                       alt={item.chainName}
@@ -365,22 +368,25 @@ export function NetworkActivityChart({ activity }: NetworkActivityProps) {
                       className="rounded"
                     />
                   </div>
-                  <div>
-                    <span className="text-sm font-semibold text-white">
+                  <div className="min-w-0">
+                    <span
+                      className="block truncate text-sm font-semibold text-white"
+                      title={item.chainName}
+                    >
                       {item.chainName}
+                      {item.chainKey === 'ARC' && (
+                        <span className="ml-1.5 text-[10px] font-medium text-[#2aabab]">
+                          (Hub)
+                        </span>
+                      )}
                     </span>
-                    {item.chainKey === 'ARC' && (
-                      <span className="ml-1.5 text-[10px] text-[#2aabab] font-medium">
-                        (Hub)
-                      </span>
-                    )}
                   </div>
                 </div>
-                <div className="text-right">
-                  <div className="text-xs font-bold text-white">
-                    ${item.volumeUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                <div className="shrink-0 text-right tabular-nums">
+                  <div className="whitespace-nowrap text-xs font-bold text-white">
+                    ${item.volumeUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
-                  <div className="text-[11px] text-gray-400">
+                  <div className="whitespace-nowrap text-[11px] text-gray-400">
                     {item.txCount} tx{item.txCount === 1 ? '' : 's'}
                   </div>
                 </div>
