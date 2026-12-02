@@ -145,13 +145,26 @@ export async function getOrCreateChainWalletId(
     })
     const w = created.data?.wallets?.[0]
     if (!w?.id) throw new Error(`Failed to create wallet on ${chain}`)
-    await db.chainWallet.create({ data: { walletId: walletDbId, chain, circleWalletId: w.id } })
+    await cacheChainWallet(walletDbId, chain, w.id)
     return w.id
   }
 
-  // Cache it
-  await db.chainWallet.create({ data: { walletId: walletDbId, chain, circleWalletId: found.id } })
+  await cacheChainWallet(walletDbId, chain, found.id)
   return found.id
+}
+
+/**
+ * circleWalletId is unique, so a plain create() throws if this Circle wallet is
+ * already cached under a different chain key - which is exactly what happened when
+ * the chain keys were renamed and a row still said 'BASE-SEPOLIA'. Keying the write
+ * on the Circle wallet id repairs such a row instead of failing the whole payment.
+ */
+async function cacheChainWallet(walletDbId: string, chain: CctpSourceChain, circleWalletId: string): Promise<void> {
+  await db.chainWallet.upsert({
+    where:  { circleWalletId },
+    update: { walletId: walletDbId, chain },
+    create: { walletId: walletDbId, chain, circleWalletId },
+  })
 }
 
 export async function getChainWalletAddress(circleWalletId: string): Promise<string> {
