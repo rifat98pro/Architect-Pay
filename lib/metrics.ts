@@ -255,7 +255,11 @@ export async function getPublicMetrics(forceRefresh = false): Promise<PublicMetr
     const networkMap: Record<string, { volumeUsd: number; txCount: number }> = {}
 
     const recordNetwork = (chainKey: string, usdAmount: number) => {
-      const normalizedChain = chainKey || 'ARC'
+      // 'ALL_CHAINS' is the sentinel the send routes write when a payment is funded
+      // by consolidating balances. It is not a network: the money leaves from the
+      // hub, so crediting Arc is what actually happened. Leaving it raw put a
+      // non-existent chain in the breakdown and understated Arc's real volume.
+      const normalizedChain = chainKey === 'ALL_CHAINS' ? 'ARC' : (chainKey || 'ARC')
       const cur = networkMap[normalizedChain] || { volumeUsd: 0, txCount: 0 }
       cur.volumeUsd = parseFloat((cur.volumeUsd + usdAmount).toFixed(2))
       cur.txCount += 1

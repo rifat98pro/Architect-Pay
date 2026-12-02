@@ -357,7 +357,7 @@ export function NetworkActivityChart({ activity }: NetworkActivityProps) {
               {/* min-w-0 + truncate lets a long chain name shorten instead of
                   shoving the figures out of alignment; shrink-0 and tabular-nums
                   keep every card's numbers on the same grid whatever their width. */}
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-2.5">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/5 p-1">
                     <Image
@@ -370,7 +370,7 @@ export function NetworkActivityChart({ activity }: NetworkActivityProps) {
                   </div>
                   <div className="min-w-0">
                     <span
-                      className="block truncate text-sm font-semibold text-white"
+                      className="block text-sm font-semibold leading-tight text-white [overflow-wrap:anywhere]"
                       title={item.chainName}
                     >
                       {item.chainName}
