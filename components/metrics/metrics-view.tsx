@@ -30,6 +30,9 @@ interface MetricsViewProps {
   initialData: PublicMetricsData
 }
 
+/** ArchitectPayV2, verified on Arc mainnet. Source: contracts/ArchitectPayV2.sol */
+const REGISTRY_ADDRESS = '0x85dD99e3B6DDa7a10622C3A89EbaDAde180fd954'
+
 export function MetricsView({ initialData }: MetricsViewProps) {
   const [data, setData] = useState<PublicMetricsData>(initialData)
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -164,7 +167,33 @@ export function MetricsView({ initialData }: MetricsViewProps) {
             <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-gray-300 font-medium">
               Networks: <strong className="text-white">Arc, Base, Arbitrum, Polygon, Avalanche, Optimism</strong>
             </span>
+            {/* The figures on this page come from our own database. This is where
+                anyone can check them against the chain instead of trusting us. */}
+            <a
+              href={`https://explorer.arc.io/address/${REGISTRY_ADDRESS}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="ArchitectPayV2 - verified event registry on Arc mainnet"
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#2aabab]/40 bg-[#2aabab]/10 px-2.5 py-1 font-medium text-[#2aabab] transition hover:border-[#2aabab]/70 hover:bg-[#2aabab]/20"
+            >
+              Registry: <strong className="text-white">0x85dD&hellip;d954</strong>
+              <ExternalLink className="h-3 w-3 opacity-70 transition group-hover:opacity-100" />
+            </a>
           </div>
+
+          <p className="mt-3 max-w-3xl text-xs leading-relaxed text-gray-500">
+            Every payment, payroll run, swap, deposit and fee is emitted as an event by our{' '}
+            <a
+              href={`https://explorer.arc.io/address/${REGISTRY_ADDRESS}?tab=logs`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#2aabab] underline-offset-2 hover:underline"
+            >
+              verified registry contract
+            </a>{' '}
+            on Arc mainnet. The contract holds no funds and only records, so the numbers on
+            this page can be checked against the chain rather than taken on trust.
+          </p>
         </div>
       </section>
 
