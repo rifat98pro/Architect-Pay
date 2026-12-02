@@ -275,7 +275,7 @@ architect-pay/
     └── deploy-custom-contract.mjs ← Contract deployment script
 ```
 
-> `contracts/ArchitectPay.sol` is an event registry deployed on Arc mainnet at `0x9da05e1e6d1469c5aef05166b29feaa7e362a243`. It records payments and payroll runs as on-chain events so activity is publicly auditable; it never holds or moves funds. All payments settle as real USDC/EURC transfers whether or not the registry call succeeds.
+> **On-chain registry.** [`contracts/ArchitectPayV2.sol`](contracts/ArchitectPayV2.sol) is a verified event registry on Arc mainnet at [`0x85dd99e3b6dda7a10622c3a89ebadade180fd954`](https://explorer.arc.io/address/0x85dD99e3B6DDa7a10622C3A89EbaDAde180fd954). It emits `PaymentSent`, `PayrollRun`, `SwapExecuted`, `DepositSettled` and `FeeCollected`, so volume, payroll and fee revenue are publicly auditable without trusting this app's own numbers. The contract never holds, receives or transfers value, and a failed record can never affect a payment.
 
 ---
 
