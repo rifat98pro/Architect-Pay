@@ -19,6 +19,7 @@ interface WalletData {
   chainBalances:     Record<string, string>
   inFlightUsdc?:     string
   inFlightEurc?:     string
+  balancesStale?:    boolean
 }
 
 
@@ -64,10 +65,29 @@ export default function DashboardPage() {
     if (offHub > 0.01 || inFlight > 0) fetch('/api/wallet/sweep', { method: 'POST' }).catch(() => {})
   }
 
+  // When the upstream read fails the route sends zeros, and a zero where money used
+  // to be reads as money gone. Keep the last good figures, take only the fresh
+  // address, and let the banner say so. Nothing is swept off a reading we distrust.
+  function applyWallet(data: WalletData) {
+    setWallet((prev) => {
+      if (!data.balancesStale || !prev) return data
+      return {
+        ...data,
+        balance:           prev.balance,
+        eurcBalance:       prev.eurcBalance,
+        chainBalances:     prev.chainBalances,
+        eurcChainBalances: prev.eurcChainBalances,
+        inFlightUsdc:      prev.inFlightUsdc,
+        inFlightEurc:      prev.inFlightEurc,
+      }
+    })
+    if (!data.balancesStale) nudgeSweep(data)
+  }
+
   useEffect(() => {
     if (!user?.id) return
     fetch('/api/wallet/balance')
-      .then(async (r) => { const data = await r.json(); if (r.ok) { setWallet(data); nudgeSweep(data) } })
+      .then(async (r) => { const data = await r.json(); if (r.ok) applyWallet(data) })
       .finally(() => setLoading(false))
   }, [user?.id])
 
@@ -75,7 +95,7 @@ export default function DashboardPage() {
     setRefreshing(true)
     const r    = await fetch('/api/wallet/balance')
     const data = await r.json()
-    if (r.ok) { setWallet(data); nudgeSweep(data) }
+    if (r.ok) applyWallet(data)
     setRefreshing(false)
   }
 
@@ -114,6 +134,11 @@ export default function DashboardPage() {
         <div>
           <h1 className="text-2xl font-bold text-white">Dashboard</h1>
           <p className="mt-0.5 text-sm text-gray-500">Your balance · <span className="text-brand-400 font-medium">Zero gas fees</span></p>
+          {wallet?.balancesStale && (
+            <p className="mt-1 text-xs font-medium text-amber-400">
+              Couldn&apos;t reach the network — showing your last known balance.
+            </p>
+          )}
         </div>
         <button
           onClick={refresh}

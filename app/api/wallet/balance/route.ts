@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getUserFromRequest } from '@/lib/auth-server'
 import { db } from '@/lib/db'
-import { createCircleWallet, getWalletBalance, getWalletBalances, getAllChainBalances, syncChainWallets } from '@/lib/circle'
+import { createCircleWallet, getWalletBalances, getAllChainBalances, syncChainWallets } from '@/lib/circle'
 import { CCTP_SOURCE_CHAINS, type CctpSourceChain } from '@/lib/cctp-chains'
 
 export const dynamic = 'force-dynamic'
@@ -49,7 +49,6 @@ export async function GET() {
   if (missingChains.length > 0) {
     try {
       const discovered = await syncChainWallets(wallet.id, wallet.circleWalletId, wallet.walletSetId)
-      // Merge discovered wallets into chainWallets list
       for (const cw of discovered) {
         if (!knownChains.has(cw.chain)) wallet.chainWallets.push(cw)
       }
@@ -66,13 +65,41 @@ export async function GET() {
     }
   }
 
-  const [balances, arcTokenBalances, eurcBase] = await Promise.all([
-    getAllChainBalances(wallet.circleWalletId, chainWalletIds).catch(() => ({} as Record<string, string>)),
-    getWalletBalances(wallet.circleWalletId).catch(() => ({ usdc: '0', eurc: '0' })),
-    chainWalletIds['BASE-SEPOLIA']
-      ? getWalletBalances(chainWalletIds['BASE-SEPOLIA']!).catch(() => ({ usdc: '0', eurc: '0' }))
-      : Promise.resolve({ usdc: '0', eurc: '0' }),
-  ])
+  // The address must survive a bad upstream call, but so must every balance that
+  // DID load: Promise.all rejects on the first failure, so a single unreachable
+  // chain would otherwise blank the lot and show the user zero. Each call falls
+  // back on its own, and the outer guard covers anything thrown before they settle.
+  let balances: Record<string, string> = {}
+  let arcTokenBalances = { usdc: '0', eurc: '0' }
+  let eurcBase         = { usdc: '0', eurc: '0' }
+  // Tells the client these numbers are not authoritative, so it can keep showing
+  // the last good ones instead of a zero the user reads as missing money.
+  let balancesStale    = false
+
+  const onFail = (where: string, fallback: never) => (err: unknown) => {
+    console.error(`[wallet/balance] ${where} failed`, err)
+    balancesStale = true
+    return fallback
+  }
+
+  try {
+    const [allChains, arcTokens, baseTokens] = await Promise.all([
+      getAllChainBalances(wallet.circleWalletId, chainWalletIds)
+        .catch(onFail('chain balances', {} as never)),
+      getWalletBalances(wallet.circleWalletId)
+        .catch(onFail('Arc token balances', { usdc: '0', eurc: '0' } as never)),
+      chainWalletIds['BASE-SEPOLIA']
+        ? getWalletBalances(chainWalletIds['BASE-SEPOLIA']!)
+            .catch(onFail('Base token balances', { usdc: '0', eurc: '0' } as never))
+        : Promise.resolve({ usdc: '0', eurc: '0' }),
+    ])
+    balances         = allChains
+    arcTokenBalances = arcTokens
+    eurcBase         = baseTokens
+  } catch (err) {
+    console.error('[wallet/balance] Circle balance fetch failed', err)
+    balancesStale = true
+  }
 
   const eurcChainBalances: Record<string, string> = {
     'ARC-TESTNET':  arcTokenBalances.eurc,
@@ -104,5 +131,6 @@ export async function GET() {
     chainBalances:    balances,
     inFlightUsdc:     sumInFlight('USDC'),
     inFlightEurc:     sumInFlight('EURC'),
+    balancesStale,
   })
 }
