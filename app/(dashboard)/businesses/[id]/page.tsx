@@ -12,19 +12,19 @@ import ChainLogo from '@/components/chain-logo'
 import ChainSelect from '@/components/chain-select'
 
 const CHAIN_OPTIONS = [
-  { value: 'ARC-TESTNET',  label: 'Arc' },
-  { value: 'BASE-SEPOLIA', label: 'Base' },
-  { value: 'ARB-SEPOLIA',  label: 'Arbitrum' },
-  { value: 'MATIC-AMOY',   label: 'Polygon' },
-  { value: 'AVAX-FUJI',    label: 'Avalanche C-Chain' },
-  { value: 'OP-SEPOLIA',   label: 'Optimism' },
+  { value: 'ARC',  label: 'Arc' },
+  { value: 'BASE', label: 'Base' },
+  { value: 'ARB',  label: 'Arbitrum' },
+  { value: 'MATIC',   label: 'Polygon' },
+  { value: 'AVAX',    label: 'Avalanche C-Chain' },
+  { value: 'OP',   label: 'Optimism' },
 ]
 
 // EURC is paid directly from the wallet on the employee's chain, so only chains we
 // hold EURC on are offered. Bridging EURC to a third chain is configured but not yet
 // proven end to end; widen this list once a real cross-chain EURC transfer settles.
 const EURC_CHAIN_OPTIONS = CHAIN_OPTIONS.filter((c) =>
-  ['ARC-TESTNET', 'BASE-SEPOLIA'].includes(c.value),
+  ['ARC', 'BASE'].includes(c.value),
 )
 
 interface Employee {
@@ -55,7 +55,7 @@ export default function BusinessEmployeesPage() {
   type LookupState = 'idle' | 'loading' | 'found' | 'notfound'
 
   const [addForm, setAddForm, clearAddForm] = useFeatureState(`biz-${bizId}-add-emp`, {
-    showForm: false, name: '', address: '', salary: '', role: '', walletMode: 'address' as WalletMode, usernameInput: '', preferredChain: 'BASE-SEPOLIA', preferredToken: 'USDC',
+    showForm: false, name: '', address: '', salary: '', role: '', walletMode: 'address' as WalletMode, usernameInput: '', preferredChain: 'BASE', preferredToken: 'USDC',
   })
   const showForm    = addForm.showForm
   const setShowForm = (v: boolean) => setAddForm({ showForm: v })
@@ -67,7 +67,7 @@ export default function BusinessEmployeesPage() {
   const setWalletMode     = (v: WalletMode) => setAddForm({ walletMode: v, usernameInput: '', address: '' })
   const setUsernameInput  = (v: string)     => setAddForm({ usernameInput: v })
   const setPreferredChain = (v: string)     => setAddForm({ preferredChain: v })
-  const setPreferredToken = (v: string)     => setAddForm({ preferredToken: v, ...(v === 'EURC' ? { preferredChain: 'BASE-SEPOLIA' } : {}) })
+  const setPreferredToken = (v: string)     => setAddForm({ preferredToken: v, ...(v === 'EURC' ? { preferredChain: 'BASE' } : {}) })
 
   const [lookupState,      setLookupState]      = useState<LookupState>('idle')
   const [resolvedAddress,  setResolvedAddress]  = useState('')
@@ -160,7 +160,7 @@ export default function BusinessEmployeesPage() {
   function startEdit(emp: Employee) {
     setEditingId(emp.id)
     setEditError('')
-    setEditState({ name: emp.name, walletAddress: emp.walletAddress, salary: emp.salary, role: emp.role ?? '', preferredChain: emp.preferredChain ?? 'ARC-TESTNET', preferredToken: emp.preferredToken ?? 'USDC' })
+    setEditState({ name: emp.name, walletAddress: emp.walletAddress, salary: emp.salary, role: emp.role ?? '', preferredChain: emp.preferredChain ?? 'ARC', preferredToken: emp.preferredToken ?? 'USDC' })
   }
 
   function cancelEdit() { setEditingId(null); setEditState(null); setEditError('') }
@@ -446,14 +446,14 @@ export default function BusinessEmployeesPage() {
               <label className="mb-1 block text-xs font-medium" style={{ color: t3 }}>Preferred payment chain</label>
               {preferredToken === 'EURC' ? (
                 <ChainSelect
-                  value={EURC_CHAIN_OPTIONS.find(c => c.value === preferredChain) ? preferredChain : 'ARC-TESTNET'}
+                  value={EURC_CHAIN_OPTIONS.find(c => c.value === preferredChain) ? preferredChain : 'ARC'}
                   onChange={setPreferredChain}
                   options={EURC_CHAIN_OPTIONS}
                   light={L}
                 />
               ) : (
                 <ChainSelect
-                  value={CHAIN_OPTIONS.find(c => c.value === preferredChain) ? preferredChain : 'ARC-TESTNET'}
+                  value={CHAIN_OPTIONS.find(c => c.value === preferredChain) ? preferredChain : 'ARC'}
                   onChange={setPreferredChain}
                   options={CHAIN_OPTIONS}
                   light={L}
@@ -509,7 +509,7 @@ export default function BusinessEmployeesPage() {
                       <div className="flex gap-1.5 items-center">
                         {editState.preferredToken === 'EURC' ? (
                           <ChainSelect
-                            value={EURC_CHAIN_OPTIONS.find(c => c.value === editState.preferredChain) ? editState.preferredChain : 'ARC-TESTNET'}
+                            value={EURC_CHAIN_OPTIONS.find(c => c.value === editState.preferredChain) ? editState.preferredChain : 'ARC'}
                             onChange={(v) => setEditState({ ...editState, preferredChain: v })}
                             options={EURC_CHAIN_OPTIONS}
                             light={L}
@@ -518,7 +518,7 @@ export default function BusinessEmployeesPage() {
                           />
                         ) : (
                           <ChainSelect
-                            value={CHAIN_OPTIONS.find(c => c.value === editState.preferredChain) ? editState.preferredChain : 'ARC-TESTNET'}
+                            value={CHAIN_OPTIONS.find(c => c.value === editState.preferredChain) ? editState.preferredChain : 'ARC'}
                             onChange={(v) => setEditState({ ...editState, preferredChain: v })}
                             options={CHAIN_OPTIONS}
                             light={L}
@@ -527,7 +527,7 @@ export default function BusinessEmployeesPage() {
                           />
                         )}
                         <div className="relative w-20">
-                          <select value={editState.preferredToken} onChange={(e) => setEditState({ ...editState, preferredToken: e.target.value, ...(e.target.value === 'EURC' && !EURC_CHAIN_OPTIONS.some(c => c.value === editState.preferredChain) ? { preferredChain: 'ARC-TESTNET' } : {}) })} className="w-full appearance-none rounded-lg border text-xs pl-2 pr-6 py-1.5 outline-none transition focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" style={{ background: L ? '#f3f4f6' : '#0d1f33', borderColor: L ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.1)', color: L ? '#0b1e47' : '#ffffff' }}>
+                          <select value={editState.preferredToken} onChange={(e) => setEditState({ ...editState, preferredToken: e.target.value, ...(e.target.value === 'EURC' && !EURC_CHAIN_OPTIONS.some(c => c.value === editState.preferredChain) ? { preferredChain: 'ARC' } : {}) })} className="w-full appearance-none rounded-lg border text-xs pl-2 pr-6 py-1.5 outline-none transition focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" style={{ background: L ? '#f3f4f6' : '#0d1f33', borderColor: L ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.1)', color: L ? '#0b1e47' : '#ffffff' }}>
                             <option value="USDC" style={{ background: L ? '#ffffff' : '#0d1f33', color: L ? '#0b1e47' : '#ffffff' }}>USDC</option>
                             <option value="EURC" style={{ background: L ? '#ffffff' : '#0d1f33', color: L ? '#0b1e47' : '#ffffff' }}>EURC</option>
                           </select>
@@ -595,7 +595,7 @@ export default function BusinessEmployeesPage() {
                       </button>
                     </div>
                     <div className="mt-0.5 flex items-center gap-1">
-                      <ChainLogo chain={emp.preferredChain ?? 'ARC-TESTNET'} size={10} />
+                      <ChainLogo chain={emp.preferredChain ?? 'ARC'} size={10} />
                       <span className="text-[10px]" style={{ color: t3 }}>{CHAIN_OPTIONS.find((c) => c.value === emp.preferredChain)?.label ?? 'Arc'}</span>
                     </div>
                   </div>

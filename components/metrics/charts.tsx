@@ -12,13 +12,13 @@ import { ArrowUpRight, ShieldCheck, Layers, PieChart, BarChart3 } from 'lucide-r
 
 // Chain icon mapping
 const CHAIN_ICONS: Record<string, string> = {
-  'ARC-TESTNET': '/chains/arc.svg',
-  'BASE-SEPOLIA': '/chains/base.svg',
-  'ARB-SEPOLIA': '/chains/arb.svg',
-  'MATIC-AMOY': '/chains/pol.svg',
-  'AVAX-FUJI': '/chains/avax.svg',
-  'OP-SEPOLIA': '/chains/op.svg',
-  'ETH-SEPOLIA': '/chains/eth.svg',
+  'ARC': '/chains/arc.svg',
+  'BASE': '/chains/base.svg',
+  'ARB': '/chains/arb.svg',
+  'MATIC': '/chains/pol.svg',
+  'AVAX': '/chains/avax.svg',
+  'OP': '/chains/op.svg',
+  'ETH': '/chains/eth.svg',
 }
 
 interface VolumeActivityChartProps {
@@ -318,8 +318,8 @@ interface NetworkActivityProps {
 export function NetworkActivityChart({ activity }: NetworkActivityProps) {
   // Ensure Arc is always presented first if present, followed by others
   const sorted = [...activity].sort((a, b) => {
-    if (a.chainKey === 'ARC-TESTNET') return -1
-    if (b.chainKey === 'ARC-TESTNET') return 1
+    if (a.chainKey === 'ARC') return -1
+    if (b.chainKey === 'ARC') return 1
     return b.volumeUsd - a.volumeUsd
   })
 
@@ -369,7 +369,7 @@ export function NetworkActivityChart({ activity }: NetworkActivityProps) {
                     <span className="text-sm font-semibold text-white">
                       {item.chainName}
                     </span>
-                    {item.chainKey === 'ARC-TESTNET' && (
+                    {item.chainKey === 'ARC' && (
                       <span className="ml-1.5 text-[10px] text-[#2aabab] font-medium">
                         (Hub)
                       </span>

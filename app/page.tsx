@@ -563,7 +563,7 @@ export default function LandingPage() {
                 {[
                   ['POST', '/api/auth/signup'],
                   ['GET',  '/api/wallet/balance'],
-                  ['POST', '/api/payments/aggregate-send'],
+                  ['POST', '/api/payments/send-usdc'],
                   ['POST', '/api/wallet/sweep'],
                   ['POST', '/api/payroll/run'],
                   ['GET',  '/api/payroll/runs'],

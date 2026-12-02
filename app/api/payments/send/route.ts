@@ -19,8 +19,10 @@ const schema = z.object({
     .string()
     .regex(/^\d+(\.\d{1,6})?$/, 'Amount must be a valid number')
     .refine((v) => parseFloat(v) > 0, 'Amount must be greater than 0'),
-  sourceChain: z.enum(CCTP_SOURCE_CHAINS).default('BASE-SEPOLIA'),
-  destChain:   z.enum(CCTP_SOURCE_CHAINS).default('BASE-SEPOLIA'),
+  // Arc is the hub: an unspecified destination stays there, where a transfer is
+  // instant and free. Defaulting to another chain would silently bridge and charge.
+  sourceChain: z.enum(CCTP_SOURCE_CHAINS).default('ARC'),
+  destChain:   z.enum(CCTP_SOURCE_CHAINS).default('ARC'),
   token:       z.enum(['USDC', 'EURC']).default('USDC'),
   label:       z.string().max(100).optional(),
 }).refine((d) => d.recipientAddress || d.recipientUsername, {
@@ -70,7 +72,7 @@ export async function POST(req: NextRequest) {
         success:   true,
         paymentId: result.paymentId,
         txHash:    result.txHash,
-        destChain: 'ARC-TESTNET',
+        destChain: 'ARC',
         internal:  true,
       })
     } catch (err) {
@@ -113,7 +115,7 @@ export async function POST(req: NextRequest) {
 
   // ── Resolve source wallet ID ────────────────────────────────────────────────
   let sourceWalletId: string
-  if (sourceChain === 'ARC-TESTNET') {
+  if (sourceChain === 'ARC') {
     sourceWalletId = wallet.circleWalletId
   } else {
     const cached = wallet.chainWallets.find((cw) => cw.chain === sourceChain)
@@ -169,7 +171,7 @@ export async function POST(req: NextRequest) {
       txHash = result.txHash ?? await waitForTransaction(result.id)
     } else {
       // ── Cross-chain: burn only — mint happens via polling ───────────────────
-      const destWalletId = destChain === 'ARC-TESTNET'
+      const destWalletId = destChain === 'ARC'
         ? wallet.circleWalletId
         : await getOrCreateChainWalletId(wallet.id, wallet.walletSetId!, destChain as CctpSourceChain)
 

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { getUserFromRequest } from '@/lib/auth-server'
 import { db } from '@/lib/db'
 import { createCircleWallet, getWalletBalances, getAllChainBalances, syncChainWallets } from '@/lib/circle'
-import { CCTP_SOURCE_CHAINS, type CctpSourceChain } from '@/lib/cctp-chains'
+import { CCTP_SOURCE_CHAINS, normalizeChain, type CctpSourceChain } from '@/lib/cctp-chains'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -43,14 +43,14 @@ export async function GET() {
   }
 
   // ── Existing user migration: discover chain wallets they're missing ──────────
-  const knownChains = new Set(wallet.chainWallets.map((cw) => cw.chain))
+  const knownChains = new Set(wallet.chainWallets.map((cw) => normalizeChain(cw.chain)))
   const missingChains = CCTP_SOURCE_CHAINS.filter((c) => !knownChains.has(c))
 
   if (missingChains.length > 0) {
     try {
       const discovered = await syncChainWallets(wallet.id, wallet.circleWalletId, wallet.walletSetId)
       for (const cw of discovered) {
-        if (!knownChains.has(cw.chain)) wallet.chainWallets.push(cw)
+            if (!knownChains.has(normalizeChain(cw.chain))) wallet.chainWallets.push(cw)
       }
     } catch (err) {
       console.error('[wallet/balance] syncChainWallets failed (non-fatal)', err)
@@ -60,8 +60,11 @@ export async function GET() {
   // Build chain wallet ID map
   const chainWalletIds: Partial<Record<CctpSourceChain, string>> = {}
   for (const cw of wallet.chainWallets) {
-    if (CCTP_SOURCE_CHAINS.includes(cw.chain as CctpSourceChain)) {
-      chainWalletIds[cw.chain as CctpSourceChain] = cw.circleWalletId
+    // Rows predating the chain-key migration still say 'BASE-SEPOLIA'; normalise
+    // before the membership test or those wallets silently drop out of the balance.
+    const chain = normalizeChain(cw.chain)
+    if (chain && CCTP_SOURCE_CHAINS.includes(chain as CctpSourceChain)) {
+      chainWalletIds[chain as CctpSourceChain] = cw.circleWalletId
     }
   }
 
@@ -88,8 +91,8 @@ export async function GET() {
         .catch(onFail('chain balances', {} as never)),
       getWalletBalances(wallet.circleWalletId)
         .catch(onFail('Arc token balances', { usdc: '0', eurc: '0' } as never)),
-      chainWalletIds['BASE-SEPOLIA']
-        ? getWalletBalances(chainWalletIds['BASE-SEPOLIA']!)
+      chainWalletIds['BASE']
+        ? getWalletBalances(chainWalletIds['BASE']!)
             .catch(onFail('Base token balances', { usdc: '0', eurc: '0' } as never))
         : Promise.resolve({ usdc: '0', eurc: '0' }),
     ])
@@ -102,8 +105,8 @@ export async function GET() {
   }
 
   const eurcChainBalances: Record<string, string> = {
-    'ARC-TESTNET':  arcTokenBalances.eurc,
-    'BASE-SEPOLIA': eurcBase.eurc,
+    'ARC':  arcTokenBalances.eurc,
+    'BASE': eurcBase.eurc,
   }
   const eurcBalance = Object.values(eurcChainBalances)
     .reduce((sum, b) => sum + parseFloat(b || '0'), 0)
@@ -125,7 +128,7 @@ export async function GET() {
 
   return NextResponse.json({
     address:          wallet.walletAddress,
-    balance:          balances['ARC-TESTNET'] ?? '0',
+    balance:          balances['ARC'] ?? '0',
     eurcBalance,
     eurcChainBalances,
     chainBalances:    balances,

@@ -141,8 +141,8 @@ model Payment {
   recipientLabel   String?
   amount           String
   token            String   @default("USDC")
-  sourceChain      String   @default("ARC-TESTNET")
-  destChain        String   @default("ARC-TESTNET")
+  sourceChain      String   @default("ARC")
+  destChain        String   @default("ARC")
 
   status           String   @default("PENDING")
   txHash           String?
@@ -153,7 +153,7 @@ model Payment {
   srcDomain        Int?
   receiverWalletId String?
   destTransmitter  String?
-  hopMeta          String?  // JSON for 2-hop CCTP (e.g. Polygon Amoy → Arc → destination)
+  hopMeta          String?  // JSON for 2-hop CCTP (e.g. Polygon → Arc → destination)
 
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
@@ -169,7 +169,7 @@ model Employee {
   walletAddress  String
   salary         String
   role           String?
-  preferredChain String         @default("ARC-TESTNET")
+  preferredChain String         @default("ARC")
   preferredToken String         @default("USDC")
   avatarUrl      String?
   active         Boolean        @default(true)

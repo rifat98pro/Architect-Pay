@@ -83,7 +83,7 @@ async function finishOrContinueHop(
   if (hopData?.hop === 1) {
     try {
       const hop2Burn = await cctpBurnFast({
-        sourceChain:      'ARC-TESTNET',
+        sourceChain:      'ARC',
         sourceWalletId:   hopData.arcWalletId,
         destChain:        hopData.finalDestChain as CctpSourceChain,
         destWalletId:     hopData.finalDestWalletId,

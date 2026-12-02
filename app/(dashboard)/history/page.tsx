@@ -12,19 +12,23 @@ import {
 import { cn } from '@/lib/utils'
 import TokenLogo from '@/components/token-logo'
 import ChainLogo from '@/components/chain-logo'
+import { CHAIN_LABEL, type KnownChain } from '@/lib/cctp-chains'
+
+/** Chain keys are stored, labels are shown: 'BASE' renders as 'Base'. */
+const chainName = (c: string) => CHAIN_LABEL[c as KnownChain] ?? c
 import { useTheme } from '@/context/theme-context'
 
 const EXPLORER: Record<string, string> = {
-  'ARC-TESTNET':  'https://explorer.arc.io',
-  'ETH-SEPOLIA':  'https://etherscan.io',
-  'BASE-SEPOLIA': 'https://basescan.org',
-  'ARB-SEPOLIA':  'https://arbiscan.io',
-  'MATIC-AMOY':   'https://polygonscan.com',
-  'AVAX-FUJI':    'https://snowtrace.io',
-  'OP-SEPOLIA':   'https://optimistic.etherscan.io',
+  'ARC':  'https://explorer.arc.io',
+  'ETH':  'https://etherscan.io',
+  'BASE': 'https://basescan.org',
+  'ARB':  'https://arbiscan.io',
+  'MATIC':   'https://polygonscan.com',
+  'AVAX':    'https://snowtrace.io',
+  'OP':   'https://optimistic.etherscan.io',
 }
 function txUrl(chain: string, hash: string) {
-  return `${EXPLORER[chain] ?? EXPLORER['ARC-TESTNET']}/tx/${hash}`
+  return `${EXPLORER[chain] ?? EXPLORER['ARC']}/tx/${hash}`
 }
 
 interface Payment {
@@ -388,7 +392,7 @@ function HistoryPage() {
                       <span className="text-xs text-gray-500">to</span>
                       <ChainLogo chain={p.destChain} size={12} />
                       <span className="text-xs text-gray-500">
-                        {p.destChain === 'ARC-TESTNET' ? 'Arc Hub' : p.destChain.replace('-TESTNET','').replace('-SEPOLIA','').replace('-AMOY','').replace('-FUJI','')}
+                        {p.destChain === 'ARC' ? 'Arc Hub' : chainName(p.destChain)}
                       </span>
                       <span className="text-gray-700">·</span>
                       <span className="font-mono text-xs text-gray-600">{truncateAddress(p.recipientAddress, 5)}</span>
@@ -448,7 +452,7 @@ function HistoryPage() {
                       </div>
                       <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
                         <ChainLogo chain={p.destChain} size={12} />
-                        <span className="text-xs text-gray-500">{p.destChain.replace('-TESTNET','').replace('-SEPOLIA','').replace('-AMOY','').replace('-FUJI','')}</span>
+                        <span className="text-xs text-gray-500">{chainName(p.destChain)}</span>
                         <span className="text-gray-700">·</span>
                         <span className="text-xs text-gray-600">{new Date(p.createdAt).toLocaleDateString()}</span>
                       </div>
@@ -533,7 +537,7 @@ function HistoryPage() {
                         )}
                         <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
                           <ChainLogo chain={p.destChain} size={12} />
-                          <span className="text-xs text-gray-500">{p.destChain.replace('-TESTNET','').replace('-SEPOLIA','').replace('-AMOY','').replace('-FUJI','')}</span>
+                          <span className="text-xs text-gray-500">{chainName(p.destChain)}</span>
                           <span className="text-gray-700">·</span>
                           <span className="text-xs text-gray-600">{new Date(p.createdAt).toLocaleDateString()}</span>
                         </div>
@@ -772,9 +776,9 @@ function HistoryPage() {
                             <div className="min-w-0">
                               <div className="text-sm font-medium text-white">{entry.employee.name}</div>
                               <div className="mt-0.5 flex items-center gap-1.5">
-                                <ChainLogo chain={(entry.paidChain ?? entry.employee.preferredChain ?? 'ARC-TESTNET') as string} size={11} />
+                                <ChainLogo chain={(entry.paidChain ?? entry.employee.preferredChain ?? 'ARC') as string} size={11} />
                                 <span className="text-xs text-gray-500">
-                                  {(entry.paidChain ?? entry.employee.preferredChain ?? 'ARC-TESTNET').replace('-TESTNET','').replace('-SEPOLIA','').replace('-AMOY','').replace('-FUJI','')}
+                                  {chainName(entry.paidChain ?? entry.employee.preferredChain ?? 'ARC')}
                                 </span>
                                 <span className="text-gray-700">·</span>
                                 <span className="font-mono text-xs text-gray-600">{truncateAddress(entry.employee.walletAddress, 4)}</span>
@@ -793,7 +797,7 @@ function HistoryPage() {
                               </div>
                               {entry.txHash && (
                                 <a
-                                  href={txUrl(entry.paidChain ?? entry.employee.preferredChain ?? 'ARC-TESTNET', entry.txHash)}
+                                  href={txUrl(entry.paidChain ?? entry.employee.preferredChain ?? 'ARC', entry.txHash)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1 text-xs text-brand-500 hover:underline"

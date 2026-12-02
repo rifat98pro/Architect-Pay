@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   })
   if (!wallet) return NextResponse.json({ error: 'Wallet not found' }, { status: 404 })
 
-  const hubWalletId = HUB_CHAIN === 'ARC-TESTNET'
+  const hubWalletId = HUB_CHAIN === 'ARC'
     ? wallet.circleWalletId
     : wallet.chainWallets.find((cw) => cw.chain === HUB_CHAIN)?.circleWalletId
       ?? await getOrCreateChainWalletId(wallet.id, wallet.walletSetId!, HUB_CHAIN)

@@ -18,7 +18,9 @@ const schema = z.object({
   recipientUsername: z.string().max(50).optional(),
   isUsername:        z.boolean().optional(),
   amount:            z.string().regex(/^\d+(\.\d{1,6})?$/).refine((v) => parseFloat(v) > 0),
-  destChain:         z.enum(CCTP_SOURCE_CHAINS).default('BASE-SEPOLIA'),
+  // Arc is the hub: an unspecified destination stays there, where a transfer is
+  // instant and free. Defaulting to another chain would silently bridge and charge.
+  destChain:         z.enum(CCTP_SOURCE_CHAINS).default('ARC'),
   label:             z.string().max(100).optional(),
 }).refine((d) => d.recipientAddress || d.recipientUsername, {
   message: 'Recipient address or username is required',
@@ -68,7 +70,7 @@ export async function POST(req: NextRequest) {
         success:   true,
         paymentId: result.paymentId,
         txHash:    result.txHash,
-        destChain: 'ARC-TESTNET',
+        destChain: 'ARC',
         internal:  true,
       })
     } catch (err) {
@@ -138,7 +140,7 @@ export async function POST(req: NextRequest) {
     // Step 1: Run CCTP pulls in parallel (non-Base chains → user's own Base wallet)
     const cctpEntries = plan.plan.filter((e) => e.isCctp)
 
-    let hubWalletId = HUB_CHAIN === 'ARC-TESTNET' ? wallet.circleWalletId : chainWalletIds[HUB_CHAIN]
+    let hubWalletId = HUB_CHAIN === 'ARC' ? wallet.circleWalletId : chainWalletIds[HUB_CHAIN]
     if (!hubWalletId) {
       if (!wallet.walletSetId) throw new Error('No wallet set ID for Base chain')
       hubWalletId = await getOrCreateChainWalletId(wallet.id, wallet.walletSetId, HUB_CHAIN)
@@ -199,7 +201,7 @@ export async function POST(req: NextRequest) {
         if (!msg.includes('[mint-receiveMessage]')) throw e
         // Circle bundler failed for receiveMessage but the CCTP V2 relay (destinationCaller=0x0)
         // auto-delivers the mint on-chain. Wait 20s for relay to settle before proceeding.
-        console.warn('[aggregate-send] mint bundler failed, waiting for auto-relay:', msg)
+        console.warn('[send-usdc] mint bundler failed, waiting for auto-relay:', msg)
         await new Promise((r) => setTimeout(r, 20_000))
       }
       sendFromWalletId = destWalletId
@@ -243,7 +245,7 @@ export async function POST(req: NextRequest) {
         fromWalletId: hubWalletId!,
         toAddress:    FEE_RECIPIENT,
         amount:       platformFee.toFixed(6),
-      }).catch((e) => console.error('[aggregate-send] fee collection failed:', e))
+      }).catch((e) => console.error('[send-usdc] fee collection failed:', e))
     }
 
     logPaymentOnChain(wallet.circleWalletId, recipientAddress, amount, label ?? '')
@@ -251,7 +253,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, paymentId: payment.id, txHash })
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error'
-    console.error('[aggregate-send]', message)
+    console.error('[send-usdc]', message)
     await db.payment.update({
       where: { id: payment.id },
       data:  { status: 'FAILED', errorMessage: message },

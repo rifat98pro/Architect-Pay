@@ -16,7 +16,9 @@ const schema = z.object({
   recipientAddress:  z.string().regex(/^0x[a-fA-F0-9]{40}$/).optional(),
   recipientUsername: z.string().max(50).optional(),
   amount:            z.string().regex(/^\d+(\.\d{1,6})?$/).refine((v) => parseFloat(v) > 0),
-  destChain:         z.enum(EURC_CCTP_CHAINS).default('BASE-SEPOLIA'),
+  // Arc is the hub: an unspecified destination stays there, where a transfer is
+  // instant and free. Defaulting to another chain would silently bridge and charge.
+  destChain:         z.enum(EURC_CCTP_CHAINS).default('ARC'),
   label:             z.string().max(100).optional(),
 }).refine((d) => d.recipientAddress || d.recipientUsername, {
   message: 'Recipient address or username is required',
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest) {
         success:   true,
         paymentId: result.paymentId,
         txHash:    result.txHash,
-        destChain: 'ARC-TESTNET',
+        destChain: 'ARC',
         internal:  true,
       })
     } catch (err) {
@@ -90,7 +92,7 @@ export async function POST(req: NextRequest) {
   // Resolve wallet IDs for all 3 EURC chains
   const walletIds: Partial<Record<EurcCctpChain, string>> = {}
   for (const chain of EURC_CCTP_CHAINS) {
-    if (chain === 'ARC-TESTNET') {
+    if (chain === 'ARC') {
       walletIds[chain] = wallet.circleWalletId
     } else {
       const cached = wallet.chainWallets.find((cw) => cw.chain === chain)
@@ -297,7 +299,7 @@ export async function POST(req: NextRequest) {
           toAddress:    FEE_RECIPIENT,
           amount:       platformFee.toFixed(6),
           token:        'EURC',
-        }).catch((e) => console.error('[aggregate-send-eurc] fee collection failed:', e))
+        }).catch((e) => console.error('[send-eurc] fee collection failed:', e))
       }
     }
 
@@ -309,7 +311,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, paymentId: payment.id, txHash: directTxHash })
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error'
-    console.error('[aggregate-send-eurc]', message)
+    console.error('[send-eurc]', message)
 
     // A burn cannot be undone. Once funds have left the source chain the payment is
     // in flight, not failed — the poller can still finish it, and marking it FAILED

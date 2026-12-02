@@ -2,12 +2,12 @@
 // amount, which no percentage fee can cover and which made sponsored payouts cost
 // more than they earned. Its metadata stays below so historical payments still
 // resolve a label and an explorer link; it is simply never routed to or from.
-export const CCTP_SOURCE_CHAINS = ['ARC-TESTNET', 'BASE-SEPOLIA', 'ARB-SEPOLIA', 'MATIC-AMOY', 'AVAX-FUJI', 'OP-SEPOLIA'] as const
+export const CCTP_SOURCE_CHAINS = ['ARC', 'BASE', 'ARB', 'MATIC', 'AVAX', 'OP'] as const
 export type CctpSourceChain = (typeof CCTP_SOURCE_CHAINS)[number]
 
 // Retired chains keep their metadata so old payments still render a label and an
 // explorer link. They are never routable: nothing reads this list to pick a route.
-export const RETIRED_CHAINS = ['ETH-SEPOLIA'] as const
+export const RETIRED_CHAINS = ['ETH'] as const
 export type RetiredChain = (typeof RETIRED_CHAINS)[number]
 
 /** Any chain the app has ever transacted on, routable or not. */
@@ -15,7 +15,7 @@ export type KnownChain = CctpSourceChain | RetiredChain
 export type AnyChain = CctpSourceChain
 
 // Chains that support EURC CCTP bridging
-export const EURC_CCTP_CHAINS = ['ARC-TESTNET', 'BASE-SEPOLIA'] as const
+export const EURC_CCTP_CHAINS = ['ARC', 'BASE'] as const
 export type EurcCctpChain = (typeof EURC_CCTP_CHAINS)[number]
 
 // CrossChainTokenService (CCTPx) — the contract we call. Note this is NOT the
@@ -28,13 +28,13 @@ export const EURC_CCTPX_TOKEN_ID = '0x6ca9e29fa53becc29becaf4a90b9ca7a995ad4d223
 
 // Maps our internal chain key → Circle SDK blockchain name (mainnet)
 export const CIRCLE_BLOCKCHAIN: Record<KnownChain, string> = {
-  'ARC-TESTNET':  'ARC',
-  'ETH-SEPOLIA':  'ETH',
-  'BASE-SEPOLIA': 'BASE',
-  'ARB-SEPOLIA':  'ARB',
-  'MATIC-AMOY':   'MATIC',
-  'AVAX-FUJI':    'AVAX',
-  'OP-SEPOLIA':   'OP',
+  'ARC':  'ARC',
+  'ETH':  'ETH',
+  'BASE': 'BASE',
+  'ARB':  'ARB',
+  'MATIC':   'MATIC',
+  'AVAX':    'AVAX',
+  'OP':   'OP',
 }
 
 export const SOURCE_CHAIN_META: Record<KnownChain, {
@@ -47,7 +47,7 @@ export const SOURCE_CHAIN_META: Record<KnownChain, {
   tokenMessengerV2:     `0x${string}`
   messageTransmitterV2: `0x${string}`
 }> = {
-  'ARC-TESTNET': {
+  'ARC': {
     label:                'Arc',
     cctpDomain:           26,
     rpcUrl:               'https://rpc.mainnet.arc.io',
@@ -57,7 +57,7 @@ export const SOURCE_CHAIN_META: Record<KnownChain, {
     tokenMessengerV2:     '0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d',
     messageTransmitterV2: '0x81D40F21F12A8F0E3252Bccb954D722d4c464B64',
   },
-  'ETH-SEPOLIA': {
+  'ETH': {
     label:                'Ethereum',
     cctpDomain:           0,
     rpcUrl:               'https://ethereum.publicnode.com',
@@ -67,7 +67,7 @@ export const SOURCE_CHAIN_META: Record<KnownChain, {
     tokenMessengerV2:     '0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d',
     messageTransmitterV2: '0x81D40F21F12A8F0E3252Bccb954D722d4c464B64',
   },
-  'BASE-SEPOLIA': {
+  'BASE': {
     label:                'Base',
     cctpDomain:           6,
     rpcUrl:               'https://mainnet.base.org',
@@ -77,7 +77,7 @@ export const SOURCE_CHAIN_META: Record<KnownChain, {
     tokenMessengerV2:     '0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d',
     messageTransmitterV2: '0x81D40F21F12A8F0E3252Bccb954D722d4c464B64',
   },
-  'ARB-SEPOLIA': {
+  'ARB': {
     label:                'Arbitrum',
     cctpDomain:           3,
     rpcUrl:               'https://arb1.arbitrum.io/rpc',
@@ -85,7 +85,7 @@ export const SOURCE_CHAIN_META: Record<KnownChain, {
     tokenMessengerV2:     '0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d',
     messageTransmitterV2: '0x81D40F21F12A8F0E3252Bccb954D722d4c464B64',
   },
-  'MATIC-AMOY': {
+  'MATIC': {
     label:                'Polygon',
     cctpDomain:           7,
     rpcUrl:               'https://polygon-rpc.com',
@@ -93,7 +93,7 @@ export const SOURCE_CHAIN_META: Record<KnownChain, {
     tokenMessengerV2:     '0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d',
     messageTransmitterV2: '0x81D40F21F12A8F0E3252Bccb954D722d4c464B64',
   },
-  'AVAX-FUJI': {
+  'AVAX': {
     label:                'Avalanche C-Chain',
     cctpDomain:           1,
     rpcUrl:               'https://api.avax.network/ext/bc/C/rpc',
@@ -102,7 +102,7 @@ export const SOURCE_CHAIN_META: Record<KnownChain, {
     tokenMessengerV2:     '0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d',
     messageTransmitterV2: '0x81D40F21F12A8F0E3252Bccb954D722d4c464B64',
   },
-  'OP-SEPOLIA': {
+  'OP': {
     label:                'Optimism',
     cctpDomain:           2,
     rpcUrl:               'https://mainnet.optimism.io',
@@ -115,7 +115,7 @@ export const SOURCE_CHAIN_META: Record<KnownChain, {
 // The chain cross-chain value is aggregated on before being fanned out. Funds are
 // pulled here from other chains, and every cross-chain payout is burned from here.
 // Switching hubs is this one line — nothing else should hardcode a hub chain.
-export const HUB_CHAIN: CctpSourceChain = 'ARC-TESTNET'
+export const HUB_CHAIN: CctpSourceChain = 'ARC'
 
 // Circle's paymaster reserves maxFeePerGas × gasLimit upfront and checks that
 // reservation against the policy cap — not the actual gas burned. On the chains we
@@ -126,17 +126,40 @@ export function feeLevelFor(_chain: KnownChain): 'LOW' | 'MEDIUM' | 'HIGH' {
   return 'LOW'
 }
 
-// Kept for backward compatibility
-export const ARC_TESTNET_CONFIG = SOURCE_CHAIN_META['ARC-TESTNET']
+/** The hub's own config, used as the destination default. */
+export const ARC_CONFIG = SOURCE_CHAIN_META['ARC']
 
 export const ALL_CHAINS: CctpSourceChain[] = [...CCTP_SOURCE_CHAINS]
 
 export const CHAIN_LABEL: Record<KnownChain, string> = {
-  'ARC-TESTNET':  'Arc',
-  'ETH-SEPOLIA':  'Ethereum',
-  'BASE-SEPOLIA': 'Base',
-  'ARB-SEPOLIA':  'Arbitrum',
-  'MATIC-AMOY':   'Polygon',
-  'AVAX-FUJI':    'Avalanche',
-  'OP-SEPOLIA':   'Optimism',
+  'ARC':  'Arc',
+  'ETH':  'Ethereum',
+  'BASE': 'Base',
+  'ARB':  'Arbitrum',
+  'MATIC':   'Polygon',
+  'AVAX':    'Avalanche',
+  'OP':   'Optimism',
 }
+
+// Chain keys used to be testnet identifiers ('BASE-SEPOLIA') that had quietly come
+// to mean mainnet. They were renamed when the app went fully live, but rows written
+// before that migration still carry the old spelling, so anything arriving from the
+// database is normalised here rather than at thirty call sites.
+const LEGACY_CHAIN_KEYS: Record<string, KnownChain> = {
+  'ARC-TESTNET':  'ARC',
+  'ETH-SEPOLIA':  'ETH',
+  'BASE-SEPOLIA': 'BASE',
+  'ARB-SEPOLIA':  'ARB',
+  'MATIC-AMOY':   'MATIC',
+  'AVAX-FUJI':    'AVAX',
+  'OP-SEPOLIA':   'OP',
+}
+
+/** Maps any stored chain value, old spelling or new, to a current key. */
+export function normalizeChain(value: string | null | undefined): KnownChain | null {
+  if (!value) return null
+  const legacy = LEGACY_CHAIN_KEYS[value]
+  if (legacy) return legacy
+  return value in CHAIN_LABEL ? (value as KnownChain) : null
+}
+

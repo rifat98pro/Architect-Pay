@@ -35,13 +35,13 @@ function spendable(balance: number): number {
 }
 
 const CHAIN_LABEL: Record<string, string> = {
-  'ARC-TESTNET':  'Arc',
-  'ETH-SEPOLIA':  'Ethereum',
-  'BASE-SEPOLIA': 'Base',
-  'ARB-SEPOLIA':  'Arbitrum',
-  'MATIC-AMOY':   'Polygon',
-  'AVAX-FUJI':    'Avalanche',
-  'OP-SEPOLIA':   'Optimism',
+  'ARC':  'Arc',
+  'ETH':  'Ethereum',
+  'BASE': 'Base',
+  'ARB':  'Arbitrum',
+  'MATIC':   'Polygon',
+  'AVAX':    'Avalanche',
+  'OP':   'Optimism',
 }
 
 export function computeAggregatePlan(

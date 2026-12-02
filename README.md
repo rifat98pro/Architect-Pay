@@ -275,7 +275,7 @@ architect-pay/
     └── deploy-custom-contract.mjs ← Contract deployment script
 ```
 
-> `contracts/ArchitectPay.sol` is an optional event registry from an earlier build. It is currently deployed on Arc testnet only; on-chain event logging is not active on mainnet. All payments settle as real USDC/EURC transfers regardless.
+> `contracts/ArchitectPay.sol` is an event registry deployed on Arc mainnet at `0x9da05e1e6d1469c5aef05166b29feaa7e362a243`. It records payments and payroll runs as on-chain events so activity is publicly auditable; it never holds or moves funds. All payments settle as real USDC/EURC transfers whether or not the registry call succeeds.
 
 ---
 

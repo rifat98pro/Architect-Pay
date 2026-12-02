@@ -8,7 +8,7 @@ import { useAppState } from '@/context/app-state-context'
  * Resets on browser tab refresh (intentional).
  *
  * Usage:
- *   const [state, setState, clearState] = useFeatureState('payments', { amount: '', chain: 'ARC-TESTNET' })
+ *   const [state, setState, clearState] = useFeatureState('payments', { amount: '', chain: 'ARC' })
  *   setState({ amount: '50' })   // partial update — other fields preserved
  *   clearState()                 // call on successful submit / intentional reset
  */

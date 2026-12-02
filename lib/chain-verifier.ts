@@ -51,7 +51,7 @@ export interface VerificationResult {
  */
 export async function verifyTransactionHash(
   txHash: string,
-  chainKey: string = 'ARC-TESTNET',
+  chainKey: string = 'ARC',
 ): Promise<VerificationResult> {
   const normalizedHash = txHash.trim().toLowerCase()
   const validHexHash = normalizedHash.startsWith('0x') && normalizedHash.length === 66
@@ -154,7 +154,7 @@ export async function batchVerifyTransactions(
   for (let i = 0; i < eligible.length; i += maxConcurrent) {
     const chunk = eligible.slice(i, i + maxConcurrent)
     const results = await Promise.allSettled(
-      chunk.map((t) => verifyTransactionHash(t.txHash, t.chain ?? 'ARC-TESTNET')),
+      chunk.map((t) => verifyTransactionHash(t.txHash, t.chain ?? 'ARC')),
     )
 
     for (const res of results) {

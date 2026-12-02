@@ -15,7 +15,7 @@ function buildCircleAdapter() {
 
 
 /**
- * Deposit USDC from any supported testnet chain into the Unified Balance.
+ * Deposit USDC from any supported chain into the Unified Balance.
  *
  * `address` is required because Circle adapter is developer-controlled —
  * the SDK needs to know which specific wallet is depositing.
@@ -40,7 +40,7 @@ export async function depositToUnifiedBalance({
 }
 
 /**
- * Spend USDC from the Unified Balance to any recipient on Arc Testnet.
+ * Spend USDC from the Unified Balance to any recipient on Arc.
  *
  * `from` is an array — the SDK can pull from multiple source adapters.
  * `address` required on both from and to for developer-controlled adapters.
@@ -83,7 +83,7 @@ export async function spendFromUnifiedBalance({
 }
 
 /**
- * Swap EURC ↔ USDC on Arc Testnet via the Circle App Kit.
+ * Swap EURC ↔ USDC on Arc via the Circle App Kit.
  * tokenIn/tokenOut: 'EURC' | 'USDC'
  */
 export async function swapTokens({

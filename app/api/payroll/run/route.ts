@@ -86,7 +86,7 @@ export async function POST(req: Request) {
   }
 
   // Resolve the hub wallet — every cross-chain payout is burned from here
-  let hubWalletId = HUB_CHAIN === 'ARC-TESTNET' ? wallet.circleWalletId : chainWalletIds[HUB_CHAIN]
+  let hubWalletId = HUB_CHAIN === 'ARC' ? wallet.circleWalletId : chainWalletIds[HUB_CHAIN]
   if (!hubWalletId) {
     if (!wallet.walletSetId) return NextResponse.json({ error: 'No wallet set configured' }, { status: 400 })
     hubWalletId = await getOrCreateChainWalletId(wallet.id, wallet.walletSetId, HUB_CHAIN)

@@ -12,17 +12,17 @@ import { MIN_WITHDRAWAL } from '@/lib/fees'
 import { HUB_CHAIN } from '@/lib/cctp-chains'
 
 const DEST_CHAINS = [
-  { id: 'ARC-TESTNET',  label: 'Arc'       },
-  { id: 'BASE-SEPOLIA', label: 'Base'      },
-  { id: 'ARB-SEPOLIA',  label: 'Arbitrum'  },
-  { id: 'MATIC-AMOY',   label: 'Polygon'   },
-  { id: 'AVAX-FUJI',    label: 'Avalanche C-Chain' },
-  { id: 'OP-SEPOLIA',   label: 'Optimism'  },
+  { id: 'ARC',  label: 'Arc'       },
+  { id: 'BASE', label: 'Base'      },
+  { id: 'ARB',  label: 'Arbitrum'  },
+  { id: 'MATIC',   label: 'Polygon'   },
+  { id: 'AVAX',    label: 'Avalanche C-Chain' },
+  { id: 'OP',   label: 'Optimism'  },
 ]
 
 const EURC_CHAINS = [
-  { id: 'ARC-TESTNET',  label: 'Arc'      },
-  { id: 'BASE-SEPOLIA', label: 'Base'     },
+  { id: 'ARC',  label: 'Arc'      },
+  { id: 'BASE', label: 'Base'     },
 ]
 
 function SectionLabel({ step, title, subtitle }: { step: number; title: string; subtitle?: string }) {
@@ -48,7 +48,7 @@ export default function WithdrawPage() {
   const [eurcChainBalances, setEurcChainBalances] = useState<Record<string, string>>({})
 
   const [token,     setToken]     = useState<'USDC' | 'EURC'>('USDC')
-  const [destChain, setDestChain] = useState('BASE-SEPOLIA')
+  const [destChain, setDestChain] = useState('BASE')
   const [amount,    setAmount]    = useState('')
   const [address,   setAddress]   = useState('')
   const [note,      setNote]      = useState('')
@@ -106,8 +106,8 @@ export default function WithdrawPage() {
     setPlanLoading(true)
     try {
       const url = tkn === 'USDC'
-        ? `/api/payments/aggregate-plan?amount=${n}`
-        : `/api/payments/aggregate-plan-eurc?amount=${n}&dest=${dest}`
+        ? `/api/payments/quote-usdc?amount=${n}`
+        : `/api/payments/quote-eurc?amount=${n}&dest=${dest}`
       const res  = await fetch(url)
       const data = await res.json()
       setPlanFeasible(data.feasible ?? false)
@@ -167,7 +167,7 @@ export default function WithdrawPage() {
     setSuccess('')
     setLoading(true)
     try {
-      const endpoint = token === 'USDC' ? '/api/payments/aggregate-send' : '/api/payments/aggregate-send-eurc'
+      const endpoint = token === 'USDC' ? '/api/payments/send-usdc' : '/api/payments/send-eurc'
       const res = await fetch(endpoint, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },

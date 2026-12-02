@@ -162,8 +162,8 @@ const sampleMetricsPayload = {
       { asset: 'EURC', volumeUsd: 2450.75, txCount: 34, percentage: 19.7 },
     ],
     networkActivity: [
-      { chainKey: 'ARC-TESTNET', chainName: 'Arc', txCount: 80, volumeUsd: 7000, percentage: 56.2 },
-      { chainKey: 'BASE-SEPOLIA', chainName: 'Base', txCount: 50, volumeUsd: 4000, percentage: 32.1 },
+      { chainKey: 'ARC', chainName: 'Arc', txCount: 80, volumeUsd: 7000, percentage: 56.2 },
+      { chainKey: 'BASE', chainName: 'Base', txCount: 50, volumeUsd: 4000, percentage: 32.1 },
     ],
     productActivity: [
       { category: 'internal_payments', label: 'Internal Payments', txCount: 40, volumeUsd: 3000, percentage: 24.1 },

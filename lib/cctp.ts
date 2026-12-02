@@ -3,7 +3,7 @@
 import { encodeFunctionData, encodePacked, pad } from 'viem'
 import { executeContractCall, waitForTransaction, getChainWalletAddress } from '@/lib/circle'
 import {
-  SOURCE_CHAIN_META, ARC_TESTNET_CONFIG, CCTS_ADDRESS, EURC_CCTPX_TOKEN_ID,
+  SOURCE_CHAIN_META, ARC_CONFIG, CCTS_ADDRESS, EURC_CCTPX_TOKEN_ID,
   CHAIN_LABEL, feeLevelFor, type CctpSourceChain,
 } from '@/lib/cctp-chains'
 
@@ -306,9 +306,9 @@ export async function cctpBurn({
 }): Promise<{ burnTxHash: string; srcDomain: number; receiverWalletId: string; destTransmitter: string }> {
   const srcMeta          = SOURCE_CHAIN_META[sourceChain]
   const dstMeta          = destChain ? SOURCE_CHAIN_META[destChain] : null
-  const dstDomain        = dstMeta ? dstMeta.cctpDomain : ARC_TESTNET_CONFIG.cctpDomain
+  const dstDomain        = dstMeta ? dstMeta.cctpDomain : ARC_CONFIG.cctpDomain
   const receiverWalletId = destWalletId ?? arcWalletId
-  const destTransmitter  = dstMeta ? dstMeta.messageTransmitterV2 : ARC_TESTNET_CONFIG.messageTransmitterV2
+  const destTransmitter  = dstMeta ? dstMeta.messageTransmitterV2 : ARC_CONFIG.messageTransmitterV2
   const amountMicro      = toMicroUsdc(amount)
   const zeroCaller       = pad('0x0', { size: 32 })
 
@@ -318,7 +318,7 @@ export async function cctpBurn({
     if (!eurcAddress)  throw new Error(`EURC is not supported on ${CHAIN_LABEL[sourceChain] ?? sourceChain}`)
     if (!tokenManager) throw new Error(`EURC bridging is not configured for ${CHAIN_LABEL[sourceChain] ?? sourceChain}`)
 
-    console.log(`[cctp/eurc] burn phase: ${sourceChain} → ${destChain ?? 'ARC-TESTNET'}`)
+    console.log(`[cctp/eurc] burn phase: ${sourceChain} → ${destChain ?? 'ARC'}`)
 
     const eurcFeeLevel  = feeLevelFor(sourceChain)
     const eurcOwner     = await getChainWalletAddress(sourceWalletId)
@@ -364,7 +364,7 @@ export async function cctpBurn({
     const burnToken   = srcMeta.usdcAddress
     const recipient32 = pad(recipientAddress as `0x${string}`, { size: 32 })
 
-    console.log(`[cctp/usdc] burn phase: ${sourceChain} → ${destChain ?? 'ARC-TESTNET'}`)
+    console.log(`[cctp/usdc] burn phase: ${sourceChain} → ${destChain ?? 'ARC'}`)
 
     const { feeAmount, totalToApprove, finalityThreshold } = await getUsdcFee(srcMeta.cctpDomain, dstDomain, amountMicro)
 
@@ -423,9 +423,9 @@ export async function cctpBurnFast({
 }> {
   const srcMeta          = SOURCE_CHAIN_META[sourceChain]
   const dstMeta          = destChain ? SOURCE_CHAIN_META[destChain] : null
-  const dstDomain        = dstMeta ? dstMeta.cctpDomain : ARC_TESTNET_CONFIG.cctpDomain
+  const dstDomain        = dstMeta ? dstMeta.cctpDomain : ARC_CONFIG.cctpDomain
   const receiverWalletId = destWalletId ?? arcWalletId
-  const destTransmitter  = dstMeta ? dstMeta.messageTransmitterV2 : ARC_TESTNET_CONFIG.messageTransmitterV2
+  const destTransmitter  = dstMeta ? dstMeta.messageTransmitterV2 : ARC_CONFIG.messageTransmitterV2
   const amountMicro      = toMicroUsdc(amount)
   const zeroCaller       = pad('0x0', { size: 32 })
 
@@ -543,7 +543,7 @@ export async function cctpMint({
 }
 
 // ── Combined (burn + mint) — for flows that need synchronous completion ────────
-// Used by aggregate-send and payroll where the mint must finish before next step.
+// Used by send-usdc and payroll where the mint must finish before next step.
 
 export async function cctpTransfer(params: Parameters<typeof cctpBurn>[0]): Promise<{ burnTxHash: string; mintTxHash: string }> {
   const burn = await cctpBurn(params)

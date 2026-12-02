@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
       isArchitectPayUser: !!w,
       username:           w?.user?.username ?? null,
       displayName:        w?.user?.displayName ?? null,
-      preferredChain:     w ? 'ARC-TESTNET' : e.preferredChain,
+      preferredChain:     w ? 'ARC' : e.preferredChain,
     }
   })
 
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
 
   const rawAddress = parsed.data.walletAddress.trim()
   let finalAddress   = rawAddress
-  let preferredChain = parsed.data.preferredChain ?? 'ARC-TESTNET'
+  let preferredChain = parsed.data.preferredChain ?? 'ARC'
   let avatarUrl      = parsed.data.avatarUrl
 
   // Handle username input (e.g. @username or username)
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Architect Pay user "@${username}" not found or has no active wallet.` }, { status: 400 })
     }
     finalAddress   = targetUser.wallet.walletAddress
-    preferredChain = 'ARC-TESTNET'
+    preferredChain = 'ARC'
     avatarUrl      = targetUser.image ?? avatarUrl
   } else {
     // Validate EVM address
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
       where: { walletAddress: { equals: rawAddress, mode: 'insensitive' } },
     })
     if (internalWallet) {
-      preferredChain = 'ARC-TESTNET'
+      preferredChain = 'ARC'
     }
   }
 

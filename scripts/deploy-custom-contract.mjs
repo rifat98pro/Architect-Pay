@@ -43,7 +43,7 @@ const sdk = new CircleSmartContractPlatformClient({
 })
 
 console.log('\nDeploying contract...')
-// Circle's identifier for Arc mainnet is 'ARC'; 'ARC-TESTNET' is the testnet.
+// Circle's identifier for Arc mainnet is 'ARC'.
 const BLOCKCHAIN = process.env.DEPLOY_BLOCKCHAIN ?? 'ARC'
 
 const res = await sdk.deployContract({
@@ -75,7 +75,7 @@ for (let i = 0; i < 30; i++) {
   console.log(`[${i*5}s] Status: ${status}  Address: ${addr ?? 'pending'}`)
 
   if (status === 'COMPLETE') {
-    const explorer = BLOCKCHAIN === 'ARC' ? 'https://explorer.arc.io' : 'https://testnet.arcscan.app'
+    const explorer = 'https://explorer.arc.io'
     console.log('\n✅ ArchitectPay contract deployed!')
     console.log('Contract address:', addr)
     console.log('Contract ID:     ', contractId)

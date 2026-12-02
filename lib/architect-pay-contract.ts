@@ -1,7 +1,11 @@
 import { encodeFunctionData } from 'viem'
 import { executeContractCall } from '@/lib/circle'
 
-const CONTRACT_ADDRESS = '0xfb7c98226faa83f3fec2ef6e32ee8860f991ac4d'
+// ArchitectPay registry on Arc mainnet, deployed 2 Dec 2026. The previous address
+// was an Arc *testnet* deployment that survived the mainnet migration: calls to a
+// codeless address succeed silently in the EVM, so every record since launch was a
+// no-op that still burned Gas Station gas.
+const CONTRACT_ADDRESS = '0x9da05e1e6d1469c5aef05166b29feaa7e362a243'
 
 const RECORD_PAYMENT_ABI = {
   type:            'function' as const,

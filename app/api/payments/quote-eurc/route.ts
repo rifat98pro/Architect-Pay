@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
 
   const amountStr = req.nextUrl.searchParams.get('amount')
   const isUsername = req.nextUrl.searchParams.get('isUsername') === 'true'
-  const destChain  = isUsername ? 'ARC-TESTNET' : (req.nextUrl.searchParams.get('dest') ?? 'ARC-TESTNET')
+  const destChain  = isUsername ? 'ARC' : (req.nextUrl.searchParams.get('dest') ?? 'ARC')
   const amount     = parseFloat(amountStr ?? '0')
 
   if (!amount || amount <= 0) {
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
   await Promise.allSettled(
     [...EURC_CCTP_CHAINS].map(async (chain) => {
       let walletId: string
-      if (chain === 'ARC-TESTNET') {
+      if (chain === 'ARC') {
         walletId = wallet.circleWalletId
       } else {
         const cached = wallet.chainWallets.find((cw) => cw.chain === chain)

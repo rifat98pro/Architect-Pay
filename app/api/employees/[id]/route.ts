@@ -49,7 +49,7 @@ export async function PATCH(
         return NextResponse.json({ error: `Architect Pay user "@${username}" not found or has no active wallet.` }, { status: 400 })
       }
       updateData.walletAddress  = targetUser.wallet.walletAddress
-      updateData.preferredChain = 'ARC-TESTNET'
+      updateData.preferredChain = 'ARC'
     } else {
       if (!/^0x[a-fA-F0-9]{40}$/.test(raw)) {
         return NextResponse.json({ error: 'Invalid EVM wallet address' }, { status: 400 })
@@ -58,7 +58,7 @@ export async function PATCH(
         where: { walletAddress: { equals: raw, mode: 'insensitive' } },
       })
       if (internalWallet) {
-        updateData.preferredChain = 'ARC-TESTNET'
+        updateData.preferredChain = 'ARC'
       }
     }
   }

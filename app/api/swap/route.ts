@@ -10,11 +10,11 @@ export const dynamic     = 'force-dynamic'
 export const maxDuration = 120
 
 const CHAIN_MAP: Record<string, string> = {
-  'ARC-TESTNET':  'Arc',
-  'BASE-SEPOLIA': 'Base',
+  'ARC':  'Arc',
+  'BASE': 'Base',
 }
 
-const CHAINS = ['ARC-TESTNET', 'BASE-SEPOLIA'] as const
+const CHAINS = ['ARC', 'BASE'] as const
 
 const schema = z.object({
   tokenIn:   z.enum(['EURC', 'USDC']),
@@ -23,15 +23,15 @@ const schema = z.object({
     .string()
     .regex(/^\d+(\.\d{1,6})?$/)
     .refine((v) => parseFloat(v) > 0, 'Amount must be greater than 0'),
-  srcChain:  z.enum(CHAINS).default('ARC-TESTNET'),
-  destChain: z.enum(CHAINS).default('ARC-TESTNET'),
+  srcChain:  z.enum(CHAINS).default('ARC'),
+  destChain: z.enum(CHAINS).default('ARC'),
 }).refine((d) => d.tokenIn !== d.tokenOut, { message: 'tokenIn and tokenOut must differ' })
 
 async function resolveWalletAddress(
   wallet: { walletAddress: string; chainWallets: { chain: string; circleWalletId: string }[] },
   chain: string,
 ): Promise<string> {
-  if (chain === 'ARC-TESTNET') return wallet.walletAddress
+  if (chain === 'ARC') return wallet.walletAddress
   const cw = wallet.chainWallets.find((w) => w.chain === chain)
   if (!cw) throw new Error(`No wallet for ${chain}`)
   return getChainWalletAddress(cw.circleWalletId)
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
       swapAmountIn     = (amountNum - platformFee).toFixed(6)
 
       // Send fee to platform wallet on source chain (tokenIn currency)
-      const srcWalletId = srcChain === 'ARC-TESTNET'
+      const srcWalletId = srcChain === 'ARC'
         ? wallet.circleWalletId
         : wallet.chainWallets.find((w) => w.chain === srcChain)?.circleWalletId
       if (srcWalletId) {

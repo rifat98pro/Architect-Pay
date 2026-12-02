@@ -8,17 +8,17 @@ import { HUB_CHAIN } from '@/lib/cctp-chains'
 import TokenLogo from '@/components/token-logo'
 
 const USDC_CHAINS = [
-  { id: 'ARC-TESTNET',  label: 'Arc',      network: 'Arc' },
-  { id: 'BASE-SEPOLIA', label: 'Base',     network: 'Base' },
-  { id: 'ARB-SEPOLIA',  label: 'Arbitrum', network: 'Arbitrum' },
-  { id: 'MATIC-AMOY',   label: 'Polygon',  network: 'Polygon' },
-  { id: 'AVAX-FUJI',    label: 'Avalanche C-Chain', network: 'Avalanche C-Chain' },
-  { id: 'OP-SEPOLIA',   label: 'Optimism', network: 'Optimism' },
+  { id: 'ARC',  label: 'Arc',      network: 'Arc' },
+  { id: 'BASE', label: 'Base',     network: 'Base' },
+  { id: 'ARB',  label: 'Arbitrum', network: 'Arbitrum' },
+  { id: 'MATIC',   label: 'Polygon',  network: 'Polygon' },
+  { id: 'AVAX',    label: 'Avalanche C-Chain', network: 'Avalanche C-Chain' },
+  { id: 'OP',   label: 'Optimism', network: 'Optimism' },
 ]
 
 const EURC_CHAINS = [
-  { id: 'ARC-TESTNET',  label: 'Arc',      network: 'Arc' },
-  { id: 'BASE-SEPOLIA', label: 'Base',     network: 'Base' },
+  { id: 'ARC',  label: 'Arc',      network: 'Arc' },
+  { id: 'BASE', label: 'Base',     network: 'Base' },
 ]
 
 export default function DepositModal({
@@ -35,7 +35,7 @@ export default function DepositModal({
   const [copied,         setCopied]         = useState(false)
   const [copiedUsername, setCopiedUsername] = useState(false)
   const [token,          setToken]          = useState<'USDC' | 'EURC'>('USDC')
-  const [chainId,        setChainId]        = useState('ARC-TESTNET')
+  const [chainId,        setChainId]        = useState('ARC')
   const [dropdownOpen,   setDropdownOpen]   = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -71,7 +71,7 @@ export default function DepositModal({
 
   // Reset chain when token changes if current chain unsupported
   useEffect(() => {
-    if (!chains.find((c) => c.id === chainId)) setChainId('ARC-TESTNET')
+    if (!chains.find((c) => c.id === chainId)) setChainId('ARC')
   }, [token, chains, chainId])
 
   function copy() {

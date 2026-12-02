@@ -183,8 +183,8 @@ export default function DocsPage() {
 {
   "recipientAddress": "0xABC...",
   "amount": "10.00",
-  "sourceChain": "ARC-TESTNET",
-  "destChain": "BASE-SEPOLIA",
+  "sourceChain": "ARC",
+  "destChain": "BASE",
   "token": "USDC",
   "label": "Invoice #42"
 }
@@ -275,8 +275,8 @@ GET /api/payroll/runs`}</CodeBlock>
   "tokenIn": "USDC",
   "tokenOut": "EURC",
   "amountIn": "100.00",
-  "srcChain": "ARC-TESTNET",
-  "destChain": "ARC-TESTNET"
+  "srcChain": "ARC",
+  "destChain": "ARC"
 }
 
 GET /api/swap/history`}</CodeBlock>
@@ -308,10 +308,10 @@ GET /api/swap/history`}</CodeBlock>
                 Payments
               </div>
               <div className="px-5">
-                <ApiRow method="POST" path="/api/payments/aggregate-send"      desc="Send USDC from your balance to one recipient" />
-                <ApiRow method="POST" path="/api/payments/aggregate-send-eurc" desc="Send EURC from your balance to one recipient" />
-                <ApiRow method="GET"  path="/api/payments/aggregate-plan"      desc="Preview how a USDC payment would be funded" />
-                <ApiRow method="GET"  path="/api/payments/aggregate-plan-eurc" desc="Preview how a EURC payment would be funded" />
+                <ApiRow method="POST" path="/api/payments/send-usdc"      desc="Send USDC from your balance to one recipient" />
+                <ApiRow method="POST" path="/api/payments/send-eurc" desc="Send EURC from your balance to one recipient" />
+                <ApiRow method="GET"  path="/api/payments/quote-usdc"      desc="Preview how a USDC payment would be funded" />
+                <ApiRow method="GET"  path="/api/payments/quote-eurc" desc="Preview how a EURC payment would be funded" />
                 <ApiRow method="POST" path="/api/payments/send"                desc="Send from one specific chain" />
                 <ApiRow method="POST" path="/api/payments/{id}/mint"           desc="Poll cross-chain mint status" />
                 <ApiRow method="GET"  path="/api/payments/history"             desc="List all sent payments" />

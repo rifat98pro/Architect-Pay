@@ -12,12 +12,12 @@ import ChainSelect from '@/components/chain-select'
 import { cn } from '@/lib/utils'
 
 const DEST_CHAINS = [
-  { id: 'ARC-TESTNET',  label: 'Arc'       },
-  { id: 'BASE-SEPOLIA', label: 'Base'      },
-  { id: 'ARB-SEPOLIA',  label: 'Arbitrum'  },
-  { id: 'MATIC-AMOY',   label: 'Polygon'   },
-  { id: 'AVAX-FUJI',    label: 'Avalanche C-Chain' },
-  { id: 'OP-SEPOLIA',   label: 'Optimism'  },
+  { id: 'ARC',  label: 'Arc'       },
+  { id: 'BASE', label: 'Base'      },
+  { id: 'ARB',  label: 'Arbitrum'  },
+  { id: 'MATIC',   label: 'Polygon'   },
+  { id: 'AVAX',    label: 'Avalanche C-Chain' },
+  { id: 'OP',   label: 'Optimism'  },
 ]
 
 type RecipientMode = 'wallet' | 'username'
@@ -46,7 +46,7 @@ export default function PaymentsPage() {
   const [eurcChainBalances, setEurcChainBalances] = useState<Record<string, string>>({})
   const [payForm, setPayForm, clearPayForm] = useFeatureState('payment-form', {
     sourceChain:        'ALL_CHAINS',
-    destChain:          'BASE-SEPOLIA',
+    destChain:          'BASE',
     token:              'USDC' as 'USDC' | 'EURC',
     amount:             '',
     label:              '',
@@ -66,7 +66,7 @@ export default function PaymentsPage() {
   const setLabel            = (v: string)            => setPayForm({ label: v })
   const setRecipientMode    = (v: RecipientMode)     => setPayForm({
     recipientMode: v,
-    destChain:     v === 'username' ? 'ARC-TESTNET' : 'BASE-SEPOLIA',
+    destChain:     v === 'username' ? 'ARC' : 'BASE',
     walletAddress: '',
     usernameInput: '',
   })
@@ -138,14 +138,14 @@ export default function PaymentsPage() {
   }, [usernameInput])
 
   const isUsername        = recipientMode === 'username'
-  const effectiveDestChain = isUsername ? 'ARC-TESTNET' : destChain
+  const effectiveDestChain = isUsername ? 'ARC' : destChain
   const recipientAddress  = isUsername ? resolvedAddress : walletAddress
   const selectedDestChain = DEST_CHAINS.find((c) => c.id === effectiveDestChain) ?? DEST_CHAINS[0]
-  const EURC_CHAINS       = ['ARC-TESTNET', 'BASE-SEPOLIA']
+  const EURC_CHAINS       = ['ARC', 'BASE']
   const totalBalance      = Object.values(chainBalances).reduce((s, v) => s + parseFloat(v), 0)
   const totalEurcBalance  = Object.values(eurcChainBalances).reduce((s, v) => s + parseFloat(v), 0)
-  const arcUsdcBalance    = parseFloat(chainBalances['ARC-TESTNET'] ?? '0')
-  const arcEurcBalance    = parseFloat(eurcChainBalances['ARC-TESTNET'] ?? '0')
+  const arcUsdcBalance    = parseFloat(chainBalances['ARC'] ?? '0')
+  const arcEurcBalance    = parseFloat(eurcChainBalances['ARC'] ?? '0')
 
   // Username payments draw directly from the sender's Arc account; external wallet payments aggregate
   const availableBalance  = isUsername
@@ -169,8 +169,8 @@ export default function PaymentsPage() {
     setPlanLoading(true)
     try {
       const url = tkn === 'EURC'
-        ? `/api/payments/aggregate-plan-eurc?amount=${n}&dest=${dest}`
-        : `/api/payments/aggregate-plan?amount=${n}&dest=${dest}`
+        ? `/api/payments/quote-eurc?amount=${n}&dest=${dest}`
+        : `/api/payments/quote-usdc?amount=${n}&dest=${dest}`
       const res  = await fetch(url)
       const data = await res.json()
       setPlanFeasible(data.feasible ?? false)
@@ -185,7 +185,7 @@ export default function PaymentsPage() {
   }, [amount, token, effectiveDestChain, isUsername, user?.id, fetchPlan])
 
   useEffect(() => {
-    if (!isUsername && token === 'EURC' && !EURC_CHAINS.includes(destChain)) setDestChain('BASE-SEPOLIA')
+    if (!isUsername && token === 'EURC' && !EURC_CHAINS.includes(destChain)) setDestChain('BASE')
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, isUsername])
 
@@ -248,7 +248,7 @@ export default function PaymentsPage() {
     setConfirming(false)
     setLoading(true)
     try {
-      const endpoint = token === 'EURC' ? '/api/payments/aggregate-send-eurc' : '/api/payments/aggregate-send'
+      const endpoint = token === 'EURC' ? '/api/payments/send-eurc' : '/api/payments/send-usdc'
       const res  = await fetch(endpoint, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -378,7 +378,7 @@ export default function PaymentsPage() {
             <div className="flex items-center justify-between rounded-xl border border-brand-500/20 bg-brand-500/5 px-3.5 py-2.5 text-xs">
               <span className="text-[var(--ap-text-3)]">Settlement Network:</span>
               <span className="flex items-center gap-1.5 font-semibold text-brand-400">
-                <ChainLogo chain="ARC-TESTNET" size={14} />
+                <ChainLogo chain="ARC" size={14} />
                 Arc Settlement Hub (Zero gas fees)
               </span>
             </div>
@@ -587,7 +587,7 @@ export default function PaymentsPage() {
                 <span className="text-xs text-[var(--ap-text-3)] shrink-0">Route</span>
                 {isUsername ? (
                   <span className="flex items-center justify-end gap-1.5 text-xs font-semibold text-brand-400">
-                    <ChainLogo chain="ARC-TESTNET" size={13} /> Arc Internal Transfer
+                    <ChainLogo chain="ARC" size={13} /> Arc Internal Transfer
                   </span>
                 ) : (
                   <span className="flex items-center justify-end gap-1 text-xs text-[var(--ap-text-2)] flex-wrap">

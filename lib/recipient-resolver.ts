@@ -52,7 +52,7 @@ export async function resolvePaymentRecipient({
       targetUsername: targetUser.username ?? username,
       targetName:     targetUser.displayName ?? targetUser.name ?? `@${username}`,
       targetImage:    targetUser.image ?? null,
-      destChain:      'ARC-TESTNET',
+      destChain:      'ARC',
       userId:         targetUser.id,
     }
   }
@@ -66,7 +66,7 @@ export async function resolvePaymentRecipient({
       return {
         isInternal:    false,
         targetAddress: raw,
-        destChain:     requestedDestChain || 'BASE-SEPOLIA',
+        destChain:     requestedDestChain || 'BASE',
       }
     }
 
@@ -84,7 +84,7 @@ export async function resolvePaymentRecipient({
           targetUsername: targetUser.username ?? username,
           targetName:     targetUser.displayName ?? targetUser.name ?? `@${username}`,
           targetImage:    targetUser.image ?? null,
-          destChain:      'ARC-TESTNET',
+          destChain:      'ARC',
           userId:         targetUser.id,
         }
       }
@@ -105,7 +105,7 @@ export async function resolvePaymentRecipient({
           targetUsername: internalWallet.user.username ?? undefined,
           targetName:     internalWallet.user.displayName ?? internalWallet.user.name ?? (internalWallet.user.username ? `@${internalWallet.user.username}` : undefined),
           targetImage:    internalWallet.user.image ?? null,
-          destChain:      'ARC-TESTNET',
+          destChain:      'ARC',
           userId:         internalWallet.userId,
         }
       }
@@ -115,7 +115,7 @@ export async function resolvePaymentRecipient({
     return {
       isInternal:    false,
       targetAddress: raw,
-      destChain:     requestedDestChain || 'BASE-SEPOLIA',
+      destChain:     requestedDestChain || 'BASE',
     }
   }
 
@@ -184,8 +184,8 @@ export async function executeInternalArcPayment({
       recipientLabel:   effectiveLabel,
       amount:           formattedAmount,
       token,
-      sourceChain:      'ARC-TESTNET',
-      destChain:        'ARC-TESTNET',
+      sourceChain:      'ARC',
+      destChain:        'ARC',
       status:           'PROCESSING',
     },
   })
@@ -220,7 +220,7 @@ export async function executeInternalArcPayment({
     return {
       paymentId: payment.id,
       txHash,
-      destChain: 'ARC-TESTNET',
+      destChain: 'ARC',
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Internal transfer failed'

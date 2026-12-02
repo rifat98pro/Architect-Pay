@@ -1,7 +1,7 @@
 import { db } from '@/lib/db'
 import { checkTransaction, getWalletBalances } from '@/lib/circle'
 import { cctpBurnFast, checkAttestationOnce, mintFromAttestation } from '@/lib/cctp'
-import { CCTP_SOURCE_CHAINS, EURC_CCTP_CHAINS, HUB_CHAIN, type CctpSourceChain } from '@/lib/cctp-chains'
+import { CCTP_SOURCE_CHAINS, EURC_CCTP_CHAINS, HUB_CHAIN, normalizeChain, type CctpSourceChain } from '@/lib/cctp-chains'
 
 // Deposits land on whichever chain the sender picked. Consolidating them onto the
 // hub is what lets the app show one balance per token and pay out instantly: Arc is
@@ -183,7 +183,7 @@ export async function sweepWallet(wallet: WalletWithChains, budget: number): Pro
 
   for (const chainWallet of wallet.chainWallets) {
     if (burned >= budget) break
-    const chain = chainWallet.chain as CctpSourceChain
+    const chain = normalizeChain(chainWallet.chain) as CctpSourceChain
     if (chain === HUB_CHAIN) continue // already home
     // Wallet rows outlive the chains we route on. A retired chain is skipped
     // rather than swept — there is no gas policy behind it any more.

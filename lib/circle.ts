@@ -21,7 +21,7 @@ export interface AllChainWallets {
 }
 
 /**
- * Create a wallet set with SCA wallets on Arc Testnet + all CCTP source chains.
+ * Create a wallet set with SCA wallets on Arc + all CCTP source chains.
  * Returns wallet IDs for every chain so they can all be stored in the DB.
  */
 export async function createCircleWallet(userId: string): Promise<AllChainWallets> {
@@ -42,7 +42,7 @@ export async function createCircleWallet(userId: string): Promise<AllChainWallet
   const wallets = walletRes.data?.wallets ?? []
   const find = (chain: string) => wallets.find((w) => w.blockchain === chain)
 
-  const arcRaw = find(CIRCLE_BLOCKCHAIN['ARC-TESTNET'])
+  const arcRaw = find(CIRCLE_BLOCKCHAIN['ARC'])
   if (!arcRaw?.id || !arcRaw?.address) throw new Error('Failed to create Arc wallet')
 
   const arcWallet: CircleWallet = { id: arcRaw.id, address: arcRaw.address }
@@ -225,7 +225,7 @@ export async function getAllChainBalances(
   chainWalletIds: Partial<Record<CctpSourceChain, string>>,
 ): Promise<Record<string, string>> {
   const entries = await Promise.allSettled([
-    getWalletBalance(arcWalletId).then((b) => ['ARC-TESTNET', b] as const),
+    getWalletBalance(arcWalletId).then((b) => ['ARC', b] as const),
     ...Object.entries(chainWalletIds).map(([chain, id]) =>
       getWalletBalance(id).then((b) => [chain, b] as const),
     ),

@@ -17,11 +17,11 @@ const contractSdk = initiateSmartContractPlatformClient({
   entitySecret: CIRCLE_ENTITY_SECRET,
 })
 
-console.log('Deploying ArchitectPay ERC-20 contract on Arc Testnet...')
+console.log('Deploying ArchitectPay ERC-20 contract on Arc...')
 
 const response = await contractSdk.deployContractTemplate({
   id:         'a1b74add-23e0-4712-88d1-6b3009e85a86', // ERC-20 template
-  blockchain: 'ARC-TESTNET',
+  blockchain: 'ARC',
   name:       'ArchitectPayContract',
   walletId:   WALLET_ID,
   templateParameters: {
@@ -58,7 +58,7 @@ for (let i = 0; i < 24; i++) {
     console.log('\n✅ Contract deployed!')
     console.log('Contract address:', contractAddress)
     console.log('Contract ID:     ', contractId)
-    console.log('ArcScan:         ', `https://testnet.arcscan.app/address/${contractAddress}`)
+    console.log('ArcScan:         ', `https://explorer.arc.io/address/${contractAddress}`)
     process.exit(0)
   }
   if (state === 'FAILED' || state === 'CANCELLED') {

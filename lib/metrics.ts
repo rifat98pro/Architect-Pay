@@ -255,7 +255,7 @@ export async function getPublicMetrics(forceRefresh = false): Promise<PublicMetr
     const networkMap: Record<string, { volumeUsd: number; txCount: number }> = {}
 
     const recordNetwork = (chainKey: string, usdAmount: number) => {
-      const normalizedChain = chainKey || 'ARC-TESTNET'
+      const normalizedChain = chainKey || 'ARC'
       const cur = networkMap[normalizedChain] || { volumeUsd: 0, txCount: 0 }
       cur.volumeUsd = parseFloat((cur.volumeUsd + usdAmount).toFixed(2))
       cur.txCount += 1
@@ -299,7 +299,7 @@ export async function getPublicMetrics(forceRefresh = false): Promise<PublicMetr
       assetMap[token].volumeUsd += usdVal
       assetMap[token].txCount += 1
 
-      const chain = entry.paidChain || entry.employee?.preferredChain || 'ARC-TESTNET'
+      const chain = entry.paidChain || entry.employee?.preferredChain || 'ARC'
       recordNetwork(chain, usdVal)
     }
 

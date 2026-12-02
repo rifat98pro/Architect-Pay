@@ -9,7 +9,7 @@ import { ArrowDown, Loader2, CheckCircle2, Clock, RefreshCw, Settings } from 'lu
 import TokenLogo from '@/components/token-logo'
 
 type Direction = 'eurc-to-usdc' | 'usdc-to-eurc'
-type Chain = 'ARC-TESTNET' | 'BASE-SEPOLIA'
+type Chain = 'ARC' | 'BASE'
 
 type BalMap = { usdc: string; eurc: string }
 
