@@ -3,34 +3,29 @@ import { encodeFunctionData } from 'viem'
 import { executeContractCall } from '@/lib/circle'
 import { FEE_RECIPIENT } from '@/lib/fees'
 
-// ArchitectPay registry on Arc mainnet, deployed 2 Dec 2026. The previous address
-// was an Arc *testnet* deployment that survived the mainnet migration: calls to a
-// codeless address succeed silently in the EVM, so every record since launch was a
-// no-op that still burned Gas Station gas.
-const CONTRACT_ADDRESS = '0x9da05e1e6d1469c5aef05166b29feaa7e362a243'
+// ArchitectPayV2 registry on Arc mainnet, deployed 2 Dec 2026. The contract holds
+// no funds and every function only emits an event; see contracts/ArchitectPayV2.sol.
+const CONTRACT_ADDRESS = '0x85dd99e3b6dda7a10622c3a89ebadade180fd954'
 
-const RECORD_PAYMENT_ABI = {
-  type:            'function' as const,
-  name:            'recordPayment',
-  stateMutability: 'nonpayable' as const,
-  inputs:  [
-    { name: 'recipient', type: 'address' },
-    { name: 'amount',    type: 'uint256' },
-    { name: 'label',     type: 'string'  },
-  ],
-  outputs: [],
-}
+export type RegistryToken = 'USDC' | 'EURC' | 'USDC+EURC'
+export type FeeSource     = 'payment' | 'payroll' | 'swap' | 'withdrawal'
 
-const RECORD_PAYROLL_RUN_ABI = {
-  type:            'function' as const,
-  name:            'recordPayrollRun',
-  stateMutability: 'nonpayable' as const,
-  inputs:  [
-    { name: 'totalAmount',    type: 'uint256' },
-    { name: 'employeeCount',  type: 'uint256' },
-  ],
-  outputs: [],
-}
+const ABI = [
+  { type: 'function', name: 'recordPayment', stateMutability: 'nonpayable', outputs: [], inputs: [
+      { name: 'recipient', type: 'address' }, { name: 'amount', type: 'uint256' },
+      { name: 'token', type: 'string' }, { name: 'destChain', type: 'string' }, { name: 'label', type: 'string' } ] },
+  { type: 'function', name: 'recordPayrollRun', stateMutability: 'nonpayable', outputs: [], inputs: [
+      { name: 'totalAmount', type: 'uint256' }, { name: 'employeeCount', type: 'uint256' }, { name: 'token', type: 'string' } ] },
+  { type: 'function', name: 'recordSwap', stateMutability: 'nonpayable', outputs: [], inputs: [
+      { name: 'amountIn', type: 'uint256' }, { name: 'tokenIn', type: 'string' }, { name: 'tokenOut', type: 'string' } ] },
+  { type: 'function', name: 'recordDeposit', stateMutability: 'nonpayable', outputs: [], inputs: [
+      { name: 'amount', type: 'uint256' }, { name: 'token', type: 'string' }, { name: 'fromChain', type: 'string' } ] },
+  { type: 'function', name: 'recordFee', stateMutability: 'nonpayable', outputs: [], inputs: [
+      { name: 'amount', type: 'uint256' }, { name: 'token', type: 'string' }, { name: 'source', type: 'string' } ] },
+] as const
+
+/** USDC and EURC both carry 6 decimals, so a decimal string becomes minor units. */
+const micro = (amount: string): bigint => BigInt(Math.round(parseFloat(amount) * 1_000_000))
 
 /**
  * Records are written after the response, never during it: a payment must not wait
@@ -39,12 +34,14 @@ const RECORD_PAYROLL_RUN_ABI = {
  * mid-flight with no success, no error and nothing in the logs. after() keeps the
  * invocation alive until the work actually finishes.
  */
-function record(label: string, callData: string, walletId: string): void {
+function record(functionName: string, args: readonly unknown[], walletId: string): void {
   const task = async () => {
     try {
+      if (/^0x0{40}$/i.test(CONTRACT_ADDRESS)) return // not deployed yet
+      const callData = encodeFunctionData({ abi: ABI, functionName, args } as never)
       await executeContractCall({ walletId, contractAddress: CONTRACT_ADDRESS, callData })
     } catch (err) {
-      console.error(`[ArchitectPay] ${label} failed:`, err)
+      console.error(`[ArchitectPay] ${functionName} failed:`, err)
     }
   }
   try {
@@ -55,86 +52,38 @@ function record(label: string, callData: string, walletId: string): void {
   }
 }
 
-// Fire-and-forget — logs payment on-chain without blocking the response
 export function logPaymentOnChain(
-  walletId:         string,
-  recipientAddress: string,
-  amount:           string,
-  label:            string,
+  walletId: string, recipientAddress: string, amount: string,
+  token: RegistryToken, destChain: string, label?: string,
 ): void {
-  const amountMicro = BigInt(Math.round(parseFloat(amount) * 1_000_000))
-  const callData = encodeFunctionData({
-    abi:          [RECORD_PAYMENT_ABI],
-    functionName: 'recordPayment',
-    args:         [recipientAddress as `0x${string}`, amountMicro, label],
-  })
-  record('recordPayment', callData, walletId)
+  record('recordPayment', [recipientAddress, micro(amount), token, destChain, label ?? ''], walletId)
 }
 
-/**
- * The deployed registry's recordPayment has no token field, so the token is carried
- * in the label. Without it a PaymentSent event cannot tell 0.10 USDC from 0.10 EURC.
- */
-export function logTokenPaymentOnChain(
-  walletId:         string,
-  recipientAddress: string,
-  amount:           string,
-  token:            'USDC' | 'EURC',
-  label?:           string,
-): void {
-  logPaymentOnChain(walletId, recipientAddress, amount, label ? `${token}: ${label}` : token)
-}
-
-// Fire-and-forget — logs payroll run on-chain without blocking the response
 export function logPayrollRunOnChain(
-  walletId:      string,
-  totalAmount:   string,
-  employeeCount: number,
+  walletId: string, totalAmount: string, employeeCount: number, token: RegistryToken,
 ): void {
-  const amountMicro = BigInt(Math.round(parseFloat(totalAmount) * 1_000_000))
-  const callData = encodeFunctionData({
-    abi:          [RECORD_PAYROLL_RUN_ABI],
-    functionName: 'recordPayrollRun',
-    args:         [amountMicro, BigInt(employeeCount)],
-  })
-  record('recordPayrollRun', callData, walletId)
+  record('recordPayrollRun', [micro(totalAmount), BigInt(employeeCount), token], walletId)
 }
 
-/**
- * Movements that are not payments still matter for an auditable record, but the
- * deployed registry only has recordPayment. Each one below encodes its kind in the
- * label, so a reader can tell a swap from a deposit from a fee. Where there is no
- * external counterparty the owner's own wallet stands in as the recipient.
- */
-
-/** A swap has no counterparty: value stays with the owner, only its token changes. */
+/** A swap keeps value with its owner; only the denomination changes. */
 export function logSwapOnChain(
-  walletId:     string,
-  ownerAddress: string,
-  amountIn:     string,
-  tokenIn:      'USDC' | 'EURC',
-  tokenOut:     'USDC' | 'EURC',
+  walletId: string, amountIn: string, tokenIn: RegistryToken, tokenOut: RegistryToken,
 ): void {
-  logPaymentOnChain(walletId, ownerAddress, amountIn, `SWAP: ${tokenIn}>${tokenOut}`)
+  record('recordSwap', [micro(amountIn), tokenIn, tokenOut], walletId)
 }
 
-/** A deposit consolidating onto the hub: the owner pays themselves, across chains. */
+/** A deposit that has finished consolidating onto the hub. */
 export function logDepositOnChain(
-  walletId:     string,
-  ownerAddress: string,
-  amount:       string,
-  token:        'USDC' | 'EURC',
-  fromChain:    string,
+  walletId: string, amount: string, token: RegistryToken, fromChain: string,
 ): void {
-  logPaymentOnChain(walletId, ownerAddress, amount, `DEPOSIT: ${token} from ${fromChain}`)
+  record('recordDeposit', [micro(amount), token, fromChain], walletId)
 }
 
-/** Platform revenue. The transfer itself is already public; this labels it as ours. */
+/** Platform revenue. The transfer to FEE_RECIPIENT is public either way; this
+ *  labels which flow produced it. */
 export function logFeeOnChain(
-  walletId: string,
-  amount:   string,
-  token:    'USDC' | 'EURC',
-  source:   'payment' | 'payroll' | 'swap' | 'withdrawal',
+  walletId: string, amount: string, token: RegistryToken, source: FeeSource,
 ): void {
-  logPaymentOnChain(walletId, FEE_RECIPIENT, amount, `FEE: ${token} (${source})`)
+  void FEE_RECIPIENT // recipient is implicit: the fee always goes to one address
+  record('recordFee', [micro(amount), token, source], walletId)
 }

@@ -2,7 +2,7 @@ import { db } from '@/lib/db'
 import { logDepositOnChain } from '@/lib/architect-pay-contract'
 import { checkTransaction, getWalletBalances } from '@/lib/circle'
 import { cctpBurnFast, checkAttestationOnce, mintFromAttestation } from '@/lib/cctp'
-import { CCTP_SOURCE_CHAINS, EURC_CCTP_CHAINS, HUB_CHAIN, CHAIN_LABEL, normalizeChain, type CctpSourceChain } from '@/lib/cctp-chains'
+import { CCTP_SOURCE_CHAINS, EURC_CCTP_CHAINS, HUB_CHAIN, normalizeChain, type CctpSourceChain } from '@/lib/cctp-chains'
 
 // Deposits land on whichever chain the sender picked. Consolidating them onto the
 // hub is what lets the app show one balance per token and pay out instantly: Arc is
@@ -125,15 +125,14 @@ async function recordSweepOnChain(
   try {
     const wallet = await db.wallet.findUnique({
       where:  { userId },
-      select: { circleWalletId: true, walletAddress: true },
+      select: { circleWalletId: true },
     })
     if (!wallet) return
     logDepositOnChain(
       wallet.circleWalletId,
-      wallet.walletAddress,
       amount,
       token === 'EURC' ? 'EURC' : 'USDC',
-      CHAIN_LABEL[normalizeChain(chain) ?? 'ARC'],
+      normalizeChain(chain) ?? 'ARC',
     )
   } catch (err) {
     console.error('[sweep] on-chain record failed:', err)

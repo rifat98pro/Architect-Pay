@@ -139,7 +139,7 @@ export async function GET(req: Request) {
           if (entry.payrollRun.status !== newStatus) {
             await db.payrollRun.update({ where: { id: runId }, data: { status: newStatus } })
             if (newStatus === 'COMPLETED' || newStatus === 'PARTIAL') {
-              logPayrollRunOnChain(wallet.circleWalletId, entry.payrollRun.totalAmount, done)
+              logPayrollRunOnChain(wallet.circleWalletId, entry.payrollRun.totalAmount, done, 'USDC+EURC')
             }
           }
         }

@@ -19,21 +19,24 @@ if (!CIRCLE_API_KEY || !CIRCLE_ENTITY_SECRET || !WALLET_ID) {
 }
 
 // Compile
-const source = readFileSync(join(__dirname, '../contracts/ArchitectPay.sol'), 'utf8')
+// Which contract to deploy; defaults to the current registry.
+const FILE = process.env.CONTRACT_FILE ?? 'ArchitectPayV2.sol'
+const NAME = process.env.CONTRACT_NAME ?? 'ArchitectPayV2'
+const source = readFileSync(join(__dirname, `../contracts/${FILE}`), 'utf8')
 const output = JSON.parse(solc.compile(JSON.stringify({
   language: 'Solidity',
-  sources:  { 'ArchitectPay.sol': { content: source } },
+  sources:  { [FILE]: { content: source } },
   settings: { outputSelection: { '*': { '*': ['abi', 'evm.bytecode'] } } },
 })))
 
 const errors = (output.errors ?? []).filter(e => e.severity === 'error')
 if (errors.length) { console.error(errors); process.exit(1) }
 
-const compiled = output.contracts['ArchitectPay.sol']['ArchitectPay']
+const compiled = output.contracts[FILE][NAME]
 const bytecode = '0x' + compiled.evm.bytecode.object
 const abiJson  = JSON.stringify(compiled.abi)
 
-console.log('✓ Compiled ArchitectPay.sol')
+console.log(`Compiled ${FILE} (${NAME})`)
 console.log('Bytecode length:', bytecode.length)
 
 // Deploy via Circle Smart Contract Platform SDK
@@ -47,7 +50,7 @@ console.log('\nDeploying contract...')
 const BLOCKCHAIN = process.env.DEPLOY_BLOCKCHAIN ?? 'ARC'
 
 const res = await sdk.deployContract({
-  name:       'ArchitectPayRegistry',
+  name:       NAME,
   walletId:   WALLET_ID,
   blockchain: BLOCKCHAIN,
   bytecode,

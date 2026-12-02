@@ -327,7 +327,10 @@ export async function POST(req: Request) {
       }
     }
 
-    if (completed > 0) logPayrollRunOnChain(wallet.circleWalletId, totalAmount.toFixed(6), completed)
+    const runToken = usdcEmps.length > 0 && eurcEmps.length > 0
+      ? 'USDC+EURC' as const
+      : eurcEmps.length > 0 ? 'EURC' as const : 'USDC' as const
+    if (completed > 0) logPayrollRunOnChain(wallet.circleWalletId, totalAmount.toFixed(6), completed, runToken)
 
     return NextResponse.json({ runId: run.id, completed, failed, status: finalStatus })
   } catch (err: unknown) {

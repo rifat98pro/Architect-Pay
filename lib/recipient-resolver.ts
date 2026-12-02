@@ -214,8 +214,9 @@ export async function executeInternalArcPayment({
       data:  { status: 'COMPLETED', txHash },
     })
 
-    // Fire-and-forget on-chain event log
-    logPaymentOnChain(senderWallet.circleWalletId, recipientWallet.walletAddress, formattedAmount, effectiveLabel ?? '')
+    // An internal transfer never leaves the hub, so the destination is always Arc.
+    logPaymentOnChain(senderWallet.circleWalletId, recipientWallet.walletAddress,
+                      formattedAmount, token, 'ARC', effectiveLabel ?? undefined)
 
     return {
       paymentId: payment.id,

@@ -216,7 +216,7 @@ export async function POST(req: NextRequest) {
       data:  { status: 'COMPLETED', txHash },
     })
 
-    logPaymentOnChain(wallet.circleWalletId, recipientAddress, amount, label ?? '')
+    logPaymentOnChain(wallet.circleWalletId, recipientAddress, amount, token, destChain, label)
 
     return NextResponse.json({ success: true, paymentId: payment.id })
   } catch (err: unknown) {

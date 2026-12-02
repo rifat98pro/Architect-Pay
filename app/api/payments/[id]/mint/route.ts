@@ -4,7 +4,7 @@ import { db } from '@/lib/db'
 import { checkAttestationOnce, mintFromAttestation, cctpBurnFast } from '@/lib/cctp'
 import { checkTransaction, getWalletBalances, sendUsdcPayment } from '@/lib/circle'
 import { type CctpSourceChain } from '@/lib/cctp-chains'
-import { logTokenPaymentOnChain } from '@/lib/architect-pay-contract'
+import { logPaymentOnChain } from '@/lib/architect-pay-contract'
 
 export const maxDuration = 60
 
@@ -38,7 +38,7 @@ async function recordCompletedOnChain(id: string): Promise<void> {
   try {
     const p = await db.payment.findUnique({
       where:  { id },
-      select: { senderId: true, recipientAddress: true, recipientLabel: true, amount: true, token: true },
+      select: { senderId: true, recipientAddress: true, recipientLabel: true, amount: true, token: true, destChain: true },
     })
     if (!p) return
     const wallet = await db.wallet.findUnique({
@@ -46,11 +46,12 @@ async function recordCompletedOnChain(id: string): Promise<void> {
       select: { circleWalletId: true },
     })
     if (!wallet) return
-    logTokenPaymentOnChain(
+    logPaymentOnChain(
       wallet.circleWalletId,
       p.recipientAddress,
       p.amount,
       p.token === 'EURC' ? 'EURC' : 'USDC',
+      p.destChain,
       p.recipientLabel ?? undefined,
     )
   } catch (err) {

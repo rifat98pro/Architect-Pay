@@ -167,7 +167,7 @@ export async function POST(req: Request) {
     await db.payrollRun.update({ where: { id: runId }, data: { status: finalStatus } })
     if (finalStatus === 'COMPLETED' || finalStatus === 'PARTIAL') {
       const wallet = await db.wallet.findUnique({ where: { userId: user.id } })
-      if (wallet) logPayrollRunOnChain(wallet.circleWalletId, run.totalAmount, completedCount)
+      if (wallet) logPayrollRunOnChain(wallet.circleWalletId, run.totalAmount, completedCount, 'USDC+EURC')
     }
   }
 

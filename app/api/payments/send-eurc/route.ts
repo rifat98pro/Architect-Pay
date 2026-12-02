@@ -7,7 +7,7 @@ import { paymentLimiter, checkRateLimit } from '@/lib/ratelimit'
 import { EURC_CCTP_CHAINS, HUB_CHAIN, SOURCE_CHAIN_META, type EurcCctpChain } from '@/lib/cctp-chains'
 import { computeEurcAggregatePlan } from '@/lib/aggregate'
 import { calcFee, FEE_RECIPIENT } from '@/lib/fees'
-import { logTokenPaymentOnChain, logFeeOnChain } from '@/lib/architect-pay-contract'
+import { logPaymentOnChain, logFeeOnChain } from '@/lib/architect-pay-contract'
 import { resolvePaymentRecipient, executeInternalArcPayment } from '@/lib/recipient-resolver'
 import { z } from 'zod'
 
@@ -312,7 +312,7 @@ export async function POST(req: NextRequest) {
 
     // Mirrors send-usdc: EURC payments were the only completed transfer the registry
     // never saw, which made on-chain volume look like a USDC-only product.
-    logTokenPaymentOnChain(wallet.circleWalletId, recipientAddress, amount, 'EURC', label)
+    logPaymentOnChain(wallet.circleWalletId, recipientAddress, amount, 'EURC', destChain, label)
 
     return NextResponse.json({ success: true, paymentId: payment.id, txHash: directTxHash })
   } catch (err: unknown) {

@@ -120,7 +120,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Swaps execute on the hub, so the Arc wallet is always the one that acted.
-    logSwapOnChain(wallet.circleWalletId, srcAddress, swapAmountIn, tokenIn, tokenOut)
+    logSwapOnChain(wallet.circleWalletId, swapAmountIn, tokenIn, tokenOut)
 
     return NextResponse.json({ success: true, result: swapResult })
   } catch (err: unknown) {
