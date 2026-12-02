@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { checkAttestationOnce, mintFromAttestation, cctpBurnFast } from '@/lib/cctp'
 import { checkTransaction, getWalletBalances, sendUsdcPayment } from '@/lib/circle'
 import { type CctpSourceChain } from '@/lib/cctp-chains'
+import { logTokenPaymentOnChain } from '@/lib/architect-pay-contract'
 
 export const maxDuration = 60
 
@@ -28,6 +29,33 @@ type HopMeta = {
   finalRecipientAddress: string
   amount:                string
   token:                 string
+}
+
+/** Cross-chain payments complete here rather than in send-usdc/send-eurc, so without
+ *  this the registry would only ever see same-chain transfers - precisely the ones
+ *  that pay no platform fee. Fire-and-forget: a payment is never held up by its log. */
+async function recordCompletedOnChain(id: string): Promise<void> {
+  try {
+    const p = await db.payment.findUnique({
+      where:  { id },
+      select: { senderId: true, recipientAddress: true, recipientLabel: true, amount: true, token: true },
+    })
+    if (!p) return
+    const wallet = await db.wallet.findUnique({
+      where:  { userId: p.senderId },
+      select: { circleWalletId: true },
+    })
+    if (!wallet) return
+    logTokenPaymentOnChain(
+      wallet.circleWalletId,
+      p.recipientAddress,
+      p.amount,
+      p.token === 'EURC' ? 'EURC' : 'USDC',
+      p.recipientLabel ?? undefined,
+    )
+  } catch (err) {
+    console.error(`[payments/${id}/mint] on-chain record failed:`, err)
+  }
 }
 
 /** After a mint succeeds, check whether this is hop 1 of a 2-hop bridge.
@@ -67,6 +95,7 @@ async function finishOrContinueHop(
         where: { id },
         data:  { status: 'COMPLETED', txHash: result.txHash ?? mintTxHash, hopMeta: null, errorMessage: null },
       })
+      await recordCompletedOnChain(id)
       return NextResponse.json({ status: 'COMPLETED', txHash: result.txHash ?? mintTxHash })
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Payout failed'
@@ -111,6 +140,7 @@ async function finishOrContinueHop(
   }
 
   await db.payment.update({ where: { id }, data: { status: 'COMPLETED', txHash: mintTxHash } })
+  await recordCompletedOnChain(id)
   return NextResponse.json({ status: 'COMPLETED', txHash: mintTxHash })
 }
 

@@ -47,6 +47,20 @@ export function logPaymentOnChain(
     .catch((err) => console.error('[ArchitectPay] recordPayment failed:', err))
 }
 
+/**
+ * The deployed registry's recordPayment has no token field, so the token is carried
+ * in the label. Without it a PaymentSent event cannot tell 0.10 USDC from 0.10 EURC.
+ */
+export function logTokenPaymentOnChain(
+  walletId:         string,
+  recipientAddress: string,
+  amount:           string,
+  token:            'USDC' | 'EURC',
+  label?:           string,
+): void {
+  logPaymentOnChain(walletId, recipientAddress, amount, label ? `${token}: ${label}` : token)
+}
+
 // Fire-and-forget — logs payroll run on-chain without blocking the response
 export function logPayrollRunOnChain(
   walletId:      string,
