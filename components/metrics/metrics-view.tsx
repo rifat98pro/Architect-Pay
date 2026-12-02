@@ -173,23 +173,28 @@ export function MetricsView({ initialData }: MetricsViewProps) {
               href={`https://explorer.arc.io/address/${REGISTRY_ADDRESS}`}
               target="_blank"
               rel="noopener noreferrer"
-              title="ArchitectPayV2 - verified event registry on Arc mainnet"
-              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#2aabab]/40 bg-[#2aabab]/10 px-2.5 py-1 font-medium text-[#2aabab] transition hover:border-[#2aabab]/70 hover:bg-[#2aabab]/20"
+              title="ArchitectPayV2 - verified smart contract on Arc mainnet"
+              className="group inline-flex items-center gap-2 rounded-lg border border-[#2aabab]/60 bg-[#2aabab]/15 px-3 py-1.5 font-semibold text-[#2aabab] shadow-[0_0_18px_rgba(42,171,171,0.25)] ring-1 ring-inset ring-[#2aabab]/20 transition hover:border-[#2aabab] hover:bg-[#2aabab]/25 hover:shadow-[0_0_24px_rgba(42,171,171,0.4)]"
             >
-              Registry: <strong className="text-white">0x85dD&hellip;d954</strong>
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Smart Contract:{' '}
+              <strong className="font-mono text-white">0x85dD&hellip;d954</strong>
+              <span className="rounded bg-[#2aabab]/25 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#2aabab]">
+                Verified
+              </span>
               <ExternalLink className="h-3 w-3 opacity-70 transition group-hover:opacity-100" />
             </a>
           </div>
 
           <p className="mt-3 max-w-3xl text-xs leading-relaxed text-gray-500">
-            Every payment, payroll run, swap, deposit and fee is emitted as an event by our{' '}
+            Every payment, payroll run, swap, deposit and fee is emitted as an on-chain event by our{' '}
             <a
               href={`https://explorer.arc.io/address/${REGISTRY_ADDRESS}?tab=logs`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#2aabab] underline-offset-2 hover:underline"
             >
-              verified registry contract
+              verified smart contract
             </a>{' '}
             on Arc mainnet. The contract holds no funds and only records, so the numbers on
             this page can be checked against the chain rather than taken on trust.
