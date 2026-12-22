@@ -153,33 +153,42 @@ export default function EmployeesPage() {
 
       {/* The copy used to say "select a business from the sidebar", but the sidebar
           has no such control - it only links to /businesses. The filter lives here. */}
-      {businesses.length > 0 && (
-        <div className="mb-6 flex flex-wrap items-center gap-2">
-          <label htmlFor="business-filter" className="text-xs font-medium text-[var(--ap-text-3)]">
-            Business
-          </label>
-          <select
-            id="business-filter"
-            value={businessId ?? ''}
-            onChange={(e) => setSelectedId(e.target.value || null)}
-            className="rounded-lg border border-[var(--ap-border)] bg-[var(--ap-input-bg)] px-3 py-1.5 text-sm text-[var(--ap-text-1)] outline-none transition focus:border-brand-500/60"
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        <label htmlFor="business-filter" className="text-xs font-medium text-[var(--ap-text-3)]">
+          Business
+        </label>
+        <select
+          id="business-filter"
+          value={businessId ?? ''}
+          onChange={(e) => setSelectedId(e.target.value || null)}
+          disabled={businesses.length === 0}
+          className="rounded-lg border border-[var(--ap-border)] bg-[var(--ap-input-bg)] px-3 py-1.5 text-sm text-[var(--ap-text-1)] outline-none transition focus:border-brand-500/60 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <option value="">All businesses</option>
+          {businesses.map((b) => (
+            <option key={b.id} value={b.id}>{b.name}</option>
+          ))}
+        </select>
+        {/* Say why the filter is empty rather than hiding it and leaving the page
+            looking as though the control simply does not exist. */}
+        {businesses.length === 0 ? (
+          <button
+            type="button"
+            onClick={() => router.push('/businesses')}
+            className="text-xs font-medium text-brand-400 hover:underline"
           >
-            <option value="">All businesses</option>
-            {businesses.map((b) => (
-              <option key={b.id} value={b.id}>{b.name}</option>
-            ))}
-          </select>
-          {businessId && (
-            <button
-              type="button"
-              onClick={() => setSelectedId(null)}
-              className="text-xs font-medium text-brand-400 hover:underline"
-            >
-              Clear
-            </button>
-          )}
-        </div>
-      )}
+            No businesses yet — create one
+          </button>
+        ) : businessId ? (
+          <button
+            type="button"
+            onClick={() => setSelectedId(null)}
+            className="text-xs font-medium text-brand-400 hover:underline"
+          >
+            Clear
+          </button>
+        ) : null}
+      </div>
 
       {/* Add Employee */}
       <div className="card mb-6">
