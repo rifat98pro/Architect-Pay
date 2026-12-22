@@ -28,7 +28,11 @@ interface EditState {
 export default function EmployeesPage() {
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
-  const { selectedId: businessId, selected: business, businesses, setSelectedId } = useBusiness()
+  const { selectedId: businessId, selected: business, businesses, setSelectedId, refresh: refreshBusinesses } = useBusiness()
+
+  // The context loads once when the app mounts, so a business created later in the
+  // same session would not appear in the filter. Re-read it on arrival here.
+  useEffect(() => { void refreshBusinesses() }, [refreshBusinesses])
 
   const [employees, setEmployees] = useState<Employee[]>([])
   const [loading, setLoading]     = useState(true)

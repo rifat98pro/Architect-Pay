@@ -5,6 +5,7 @@ import { useFeatureState } from '@/lib/hooks/use-feature-state'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/auth-context'
 import { useTheme } from '@/context/theme-context'
+import { useBusiness } from '@/context/business-context'
 import { Building2, Plus, Pencil, Trash2, Loader2, Check, X, ChevronRight, Users, Camera } from 'lucide-react'
 
 interface Business { id: string; name: string; logoUrl?: string | null; createdAt: string; _count?: { employees: number } }
@@ -29,6 +30,11 @@ export default function BusinessesPage() {
   const newName   = bizUI.newName
   const setShowForm = (v: boolean) => setBizUI({ showForm: v })
   const setNewName  = (v: string)  => setBizUI({ newName: v })
+
+  // This page keeps its own list for rendering, but the shared context is what the
+  // rest of the app filters by. Without refreshing it here, a business created on
+  // this page stays invisible everywhere else until a full page reload.
+  const { refresh: refreshBusinesses } = useBusiness()
 
   const [businesses, setBusinesses] = useState<Business[]>([])
   const [loading,    setLoading]    = useState(true)
@@ -69,6 +75,7 @@ export default function BusinessesPage() {
       const data = await res.json()
       if (!res.ok) throw new Error('A business with this name may already exist.')
       setBusinesses((prev) => [...prev, data.business])
+      void refreshBusinesses()
       setNewName('')
       setShowForm(false)
     } catch (err) {
@@ -81,6 +88,7 @@ export default function BusinessesPage() {
   async function handleDelete(id: string) {
     await fetch(`/api/businesses/${id}`, { method: 'DELETE' })
     setBusinesses((prev) => prev.filter((b) => b.id !== id))
+    void refreshBusinesses()
   }
 
   function startRename(biz: Business) {
@@ -100,6 +108,7 @@ export default function BusinessesPage() {
       const data = await res.json()
       if (res.ok) {
         setBusinesses((prev) => prev.map((b) => b.id === id ? { ...b, name: data.business.name } : b))
+        void refreshBusinesses()
         setRenamingId(null)
       }
     } finally {
