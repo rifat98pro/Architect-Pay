@@ -28,11 +28,20 @@ interface EditState {
 export default function EmployeesPage() {
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
-  const { selectedId: businessId, selected: business, businesses, setSelectedId, refresh: refreshBusinesses } = useBusiness()
+  const { selectedId: businessId, selected: business, setSelectedId } = useBusiness()
 
-  // The context loads once when the app mounts, so a business created later in the
-  // same session would not appear in the filter. Re-read it on arrival here.
-  useEffect(() => { void refreshBusinesses() }, [refreshBusinesses])
+  // The shared context fetches once when the app mounts, so anything created later
+  // in the same session is missing from it and the filter looks empty. The dropdown
+  // owns its list instead: one request on arrival, always current.
+  const [businesses, setBusinesses] = useState<{ id: string; name: string }[]>([])
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/businesses')
+      .then((r) => (r.ok ? r.json() : { businesses: [] }))
+      .then((d) => { if (!cancelled) setBusinesses(d.businesses ?? []) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [user?.id])
 
   const [employees, setEmployees] = useState<Employee[]>([])
   const [loading, setLoading]     = useState(true)
