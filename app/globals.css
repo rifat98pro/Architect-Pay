@@ -188,9 +188,12 @@
       disabled:cursor-not-allowed disabled:opacity-60;
   }
 
-  /* Cards */
+  /* Cards. The surface comes from the theme tokens, not a fixed grey, or the card
+     stays dark while the page around it turns white in light mode. */
   .card {
-    @apply rounded-xl border border-gray-800 bg-gray-900 p-6 shadow-navy;
+    @apply rounded-xl border p-6 shadow-navy;
+    background-color: var(--ap-card);
+    border-color: var(--ap-card-border);
   }
 
   /* Gradient text — navy to teal */

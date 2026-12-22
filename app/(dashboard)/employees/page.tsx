@@ -28,7 +28,7 @@ interface EditState {
 export default function EmployeesPage() {
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
-  const { selectedId: businessId, selected: business } = useBusiness()
+  const { selectedId: businessId, selected: business, businesses, setSelectedId } = useBusiness()
 
   const [employees, setEmployees] = useState<Employee[]>([])
   const [loading, setLoading]     = useState(true)
@@ -145,11 +145,41 @@ export default function EmployeesPage() {
       <h1 className="mb-1 text-2xl font-bold text-[var(--ap-text-1)]">
         {business ? business.name : 'All Employees'}
       </h1>
-      <p className="mb-6 text-sm text-[var(--ap-text-3)]">
+      <p className="mb-4 text-sm text-[var(--ap-text-3)]">
         {business
-          ? `Managing employees for ${business.name}. Select a business from the sidebar to switch.`
-          : 'Showing all employees across businesses. Select a business from the sidebar to filter.'}
+          ? `Managing employees for ${business.name}.`
+          : 'Showing all employees across every business.'}
       </p>
+
+      {/* The copy used to say "select a business from the sidebar", but the sidebar
+          has no such control - it only links to /businesses. The filter lives here. */}
+      {businesses.length > 0 && (
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          <label htmlFor="business-filter" className="text-xs font-medium text-[var(--ap-text-3)]">
+            Business
+          </label>
+          <select
+            id="business-filter"
+            value={businessId ?? ''}
+            onChange={(e) => setSelectedId(e.target.value || null)}
+            className="rounded-lg border border-[var(--ap-border)] bg-[var(--ap-input-bg)] px-3 py-1.5 text-sm text-[var(--ap-text-1)] outline-none transition focus:border-brand-500/60"
+          >
+            <option value="">All businesses</option>
+            {businesses.map((b) => (
+              <option key={b.id} value={b.id}>{b.name}</option>
+            ))}
+          </select>
+          {businessId && (
+            <button
+              type="button"
+              onClick={() => setSelectedId(null)}
+              className="text-xs font-medium text-brand-400 hover:underline"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Add Employee */}
       <div className="card mb-6">
