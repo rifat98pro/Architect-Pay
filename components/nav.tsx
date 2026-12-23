@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/context/auth-context'
+import { listAccounts, rememberCurrentAccount, switchToAccount, type StoredAccount } from '@/lib/account-switch-client'
 import {
   LayoutDashboard,
   Send,
@@ -23,6 +24,7 @@ import {
   Menu,
   X,
   Trophy,
+  UserPlus,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/context/theme-context'
@@ -49,6 +51,24 @@ export default function Nav() {
   const [isOpen, setIsOpen] = useState(false)
   const drawerRef         = useRef<HTMLDivElement>(null)
   const triggerRef        = useRef<HTMLButtonElement>(null)
+
+  // Accounts this browser can switch to. The current one is recorded on every load
+  // rather than only at sign-in, so accounts added before this feature existed - and
+  // Google sign-ins, which never return to our login page - still end up in the list.
+  const [accounts, setAccounts]   = useState<StoredAccount[]>([])
+  const [switching, setSwitching] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!user?.id) return
+    rememberCurrentAccount().then(() => setAccounts(listAccounts()))
+  }, [user?.id])
+
+  async function handleSwitch(userId: string) {
+    setSwitching(userId)
+    const ok = await switchToAccount(userId)
+    if (ok) window.location.href = '/dashboard'
+    else { setAccounts(listAccounts()); setSwitching(null) }
+  }
 
   // Close menu automatically whenever route changes
   useEffect(() => {
@@ -203,6 +223,50 @@ export default function Nav() {
           </div>
         </div>
       )}
+      {/* Other accounts on this browser. One is active at a time: switching replaces
+          the session, so what the sidebar shows is always what the server sees. */}
+      {accounts.filter((a) => a.userId !== user?.id).map((a) => (
+        <button
+          key={a.userId}
+          onClick={() => handleSwitch(a.userId)}
+          disabled={switching !== null}
+          className={`mb-1 flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left text-sm transition-all duration-200 disabled:opacity-50 ${
+            L ? 'text-gray-600 hover:bg-gray-100' : 'text-gray-400 hover:bg-white/5'
+          }`}
+        >
+          <span
+            className="h-7 w-7 shrink-0 overflow-hidden rounded-full"
+            style={{ background: L ? '#dde6f0' : '#1a2d44' }}
+          >
+            {a.image
+              ? <img src={a.image} alt="" className="h-full w-full object-cover" />
+              : <span className="flex h-full w-full items-center justify-center text-[11px] font-bold text-brand-400">
+                  {(a.name || a.email)[0].toUpperCase()}
+                </span>}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-xs font-medium" style={{ color: L ? '#0b1e47' : '#ffffff' }}>
+              {a.name || a.email}
+            </span>
+            <span className="block truncate text-[11px]" style={{ color: L ? '#637d96' : '#45607a' }}>
+              {switching === a.userId ? 'Switching…' : a.email}
+            </span>
+          </span>
+        </button>
+      ))}
+
+      <button
+        onClick={() => { onLogoutClick?.(); window.location.href = '/login' }}
+        className={`mb-1 flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-sm font-medium transition-all duration-200 ${
+          L ? 'text-gray-600 hover:bg-gray-100' : 'text-gray-400 hover:bg-white/5'
+        }`}
+      >
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style={{ background: '#2aabab18' }}>
+          <UserPlus className="h-3.5 w-3.5" style={{ color: '#2aabab' }} />
+        </span>
+        Add another account
+      </button>
+
       <button
         onClick={() => {
           onLogoutClick?.()

@@ -4,6 +4,7 @@ import Credentials from 'next-auth/providers/credentials'
 import { PrismaAdapter } from '@auth/prisma-adapter'
 import { db } from '@/lib/db'
 import bcrypt from 'bcryptjs'
+import { userForSwitchToken } from '@/lib/account-switch'
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
@@ -45,6 +46,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!user?.passwordHash) return null
         const valid = await bcrypt.compare(password, user.passwordHash)
         if (!valid) return null
+        return { id: user.id, email: user.email, name: user.displayName ?? user.name, image: user.image }
+      },
+    }),
+
+    // Switching accounts. A browser that has already signed into an account holds a
+    // switch token for it; presenting the token signs that account back in without a
+    // password. Done as a provider rather than by writing the session cookie by hand
+    // so that Auth.js issues the session exactly as it does for any other sign-in -
+    // one active account, one cookie, no second source of truth.
+    Credentials({
+      id:   'switch',
+      name: 'Account switch',
+      credentials: { token: { label: 'Switch token', type: 'text' } },
+      async authorize(credentials) {
+        const token = (credentials?.token as string | undefined)?.trim()
+        if (!token) return null
+        const user = await userForSwitchToken(token)
+        if (!user) return null
         return { id: user.id, email: user.email, name: user.displayName ?? user.name, image: user.image }
       },
     }),

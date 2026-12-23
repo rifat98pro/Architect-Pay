@@ -95,6 +95,26 @@ model User {
   bugReports   BugReport[]
   swaps        SwapHistory[]
   xpEvents     XpEvent[]
+  switchTokens SwitchToken[]
+}
+
+/// Lets a browser hold several signed-in accounts and switch between them without
+/// re-entering a password. Only ever ONE is active at a time - the active account is
+/// still the ordinary session cookie, so the UI and the server always agree on who
+/// is acting. Only the hash is stored, so a database leak does not hand out sessions.
+model SwitchToken {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// SHA-256 of the token. The token itself is shown once, to the browser that minted it.
+  tokenHash  String   @unique
+
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+  lastUsedAt DateTime?
+
+  @@index([userId])
 }
 
 /// One row per XP award. A ledger rather than a running total on User: a total can
