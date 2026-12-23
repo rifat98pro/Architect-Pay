@@ -22,6 +22,7 @@ import {
   Moon,
   Menu,
   X,
+  Trophy,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/context/theme-context'
@@ -34,6 +35,7 @@ const navItems = [
   { href: '/payroll',    label: 'Payroll',       icon: Banknote,        color: '#10b981' },
   { href: '/swap',       label: 'Swap',          icon: ArrowUpDown,     color: '#6366f1' },
 
+  { href: '/leaderboard', label: 'Leaderboard',  icon: Trophy,          color: '#eab308' },
   { href: '/history',    label: 'History',       icon: History,         color: '#f59e0b' },
   { href: '/settings',   label: 'Settings',      icon: Settings,        color: '#64748b' },
   { href: '/feedback',   label: 'Feedback',      icon: MessageSquare,   color: '#a855f7' },

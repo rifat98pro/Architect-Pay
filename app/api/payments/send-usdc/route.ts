@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { getAllChainBalances, sendUsdcPayment, waitForTransaction, getOrCreateChainWalletId, waitForTokenBalance, getWalletBalances } from '@/lib/circle'
 import { paymentLimiter, checkRateLimit } from '@/lib/ratelimit'
 import { logPaymentOnChain, logFeeOnChain } from '@/lib/architect-pay-contract'
+import { awardXp } from '@/lib/xp'
 import { cctpTransfer } from '@/lib/cctp'
 import { CCTP_SOURCE_CHAINS, HUB_CHAIN, type CctpSourceChain } from '@/lib/cctp-chains'
 import { computeAggregatePlan } from '@/lib/aggregate'
@@ -250,6 +251,7 @@ export async function POST(req: NextRequest) {
     }
 
     logPaymentOnChain(wallet.circleWalletId, recipientAddress, amount, 'USDC', destChain, label)
+    void awardXp(user.id, 'PAYMENT_SENT', payment.id)
 
     return NextResponse.json({ success: true, paymentId: payment.id, txHash })
   } catch (err: unknown) {

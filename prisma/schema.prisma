@@ -94,6 +94,31 @@ model User {
   feedbacks    Feedback[]
   bugReports   BugReport[]
   swaps        SwapHistory[]
+  xpEvents     XpEvent[]
+}
+
+/// One row per XP award. A ledger rather than a running total on User: a total can
+/// drift and cannot be explained, whereas these rows say exactly what was earned and
+/// for what. The leaderboard sums them.
+model XpEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// PAYMENT_SENT | PAYROLL_RUN | SIGNUP | BUSINESS_CREATED | EMPLOYEE_ADDED
+  action    String
+  points    Int
+
+  /// The thing being rewarded - a payment or payroll run id. Together with action
+  /// and user it makes awards idempotent, so a retried request cannot pay twice.
+  /// One-off awards such as SIGNUP use the action name itself.
+  refId     String
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, action, refId])
+  @@index([userId])
+  @@index([createdAt])
 }
 
 model Business {

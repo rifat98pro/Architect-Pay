@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { db } from '@/lib/db'
 import { authLimiter, checkRateLimit, getIP } from '@/lib/ratelimit'
+import { awardXp } from '@/lib/xp'
 
 export async function POST(req: NextRequest) {
   const limited = await checkRateLimit(authLimiter, `signup:${getIP(req)}`)
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
   if (existing?.username === username) return NextResponse.json({ error: 'Username already taken' }, { status: 400 })
 
   const passwordHash = await bcrypt.hash(password, 10)
-  await db.user.create({
+  const created = await db.user.create({
     data: {
       email,
       passwordHash,
@@ -52,6 +53,8 @@ export async function POST(req: NextRequest) {
 
   // Clean up used OTP
   await db.emailOtp.deleteMany({ where: { email } })
+
+  void awardXp(created.id, 'SIGNUP')
 
   return NextResponse.json({ success: true })
 }

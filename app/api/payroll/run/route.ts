@@ -3,6 +3,7 @@ import { getUserFromRequest } from '@/lib/auth-server'
 import { db } from '@/lib/db'
 import { getAllChainBalances, sendUsdcPayment, getOrCreateChainWalletId, getWalletBalances } from '@/lib/circle'
 import { logPayrollRunOnChain, logFeeOnChain } from '@/lib/architect-pay-contract'
+import { awardXp } from '@/lib/xp'
 import { cctpTransfer, cctpBurnFast } from '@/lib/cctp'
 import { CCTP_SOURCE_CHAINS, EURC_CCTP_CHAINS, HUB_CHAIN, type CctpSourceChain } from '@/lib/cctp-chains'
 import { computeAggregatePlan } from '@/lib/aggregate'
@@ -330,7 +331,10 @@ export async function POST(req: Request) {
     const runToken = usdcEmps.length > 0 && eurcEmps.length > 0
       ? 'USDC+EURC' as const
       : eurcEmps.length > 0 ? 'EURC' as const : 'USDC' as const
-    if (completed > 0) logPayrollRunOnChain(wallet.circleWalletId, totalAmount.toFixed(6), completed, runToken)
+    if (completed > 0) {
+      logPayrollRunOnChain(wallet.circleWalletId, totalAmount.toFixed(6), completed, runToken)
+      void awardXp(user.id, 'PAYROLL_RUN', run.id)
+    }
 
     return NextResponse.json({ runId: run.id, completed, failed, status: finalStatus })
   } catch (err: unknown) {

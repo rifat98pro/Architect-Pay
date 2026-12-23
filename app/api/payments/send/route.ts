@@ -3,6 +3,7 @@ import { getUserFromRequest } from '@/lib/auth-server'
 import { db } from '@/lib/db'
 import { sendUsdcPayment, waitForTransaction, getOrCreateChainWalletId } from '@/lib/circle'
 import { logPaymentOnChain, logFeeOnChain } from '@/lib/architect-pay-contract'
+import { awardXp } from '@/lib/xp'
 import { cctpBurnFast } from '@/lib/cctp'
 import { CCTP_SOURCE_CHAINS, type CctpSourceChain } from '@/lib/cctp-chains'
 import { calcFee, FEE_RECIPIENT } from '@/lib/fees'
@@ -217,6 +218,7 @@ export async function POST(req: NextRequest) {
     })
 
     logPaymentOnChain(wallet.circleWalletId, recipientAddress, amount, token, destChain, label)
+    void awardXp(user.id, 'PAYMENT_SENT', payment.id)
 
     return NextResponse.json({ success: true, paymentId: payment.id })
   } catch (err: unknown) {
