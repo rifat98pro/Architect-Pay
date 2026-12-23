@@ -5,6 +5,7 @@ import { checkTransaction, sendUsdcPayment, getWalletBalances } from '@/lib/circ
 import { checkAttestationOnce, mintFromAttestation } from '@/lib/cctp'
 import { type CctpSourceChain } from '@/lib/cctp-chains'
 import { logPayrollRunOnChain } from '@/lib/architect-pay-contract'
+import { awardXp } from '@/lib/xp'
 
 export const maxDuration = 60
 
@@ -168,6 +169,7 @@ export async function POST(req: Request) {
     if (finalStatus === 'COMPLETED' || finalStatus === 'PARTIAL') {
       const wallet = await db.wallet.findUnique({ where: { userId: user.id } })
       if (wallet) logPayrollRunOnChain(wallet.circleWalletId, run.totalAmount, completedCount, 'USDC+EURC')
+      void awardXp(user.id, 'PAYROLL_RUN', runId)
     }
   }
 

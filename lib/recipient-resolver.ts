@@ -1,6 +1,7 @@
 import { db } from '@/lib/db'
 import { getWalletBalances, sendUsdcPayment, waitForTransaction } from '@/lib/circle'
 import { logPaymentOnChain } from '@/lib/architect-pay-contract'
+import { awardXp } from '@/lib/xp'
 
 export interface ResolvedRecipient {
   isInternal:       boolean
@@ -217,6 +218,11 @@ export async function executeInternalArcPayment({
     // An internal transfer never leaves the hub, so the destination is always Arc.
     logPaymentOnChain(senderWallet.circleWalletId, recipientWallet.walletAddress,
                       formattedAmount, token, 'ARC', effectiveLabel ?? undefined)
+
+    // Internal payments return to the caller before the send route's own award runs,
+    // so without this an @username payment earns nothing. Keyed by payment id, so a
+    // payment awarded here cannot be awarded a second time elsewhere.
+    void awardXp(senderUserId, 'PAYMENT_SENT', payment.id)
 
     return {
       paymentId: payment.id,

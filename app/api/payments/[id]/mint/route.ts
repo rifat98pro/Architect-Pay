@@ -5,6 +5,7 @@ import { checkAttestationOnce, mintFromAttestation, cctpBurnFast } from '@/lib/c
 import { checkTransaction, getWalletBalances, sendUsdcPayment } from '@/lib/circle'
 import { type CctpSourceChain } from '@/lib/cctp-chains'
 import { logPaymentOnChain } from '@/lib/architect-pay-contract'
+import { awardXp } from '@/lib/xp'
 
 export const maxDuration = 60
 
@@ -54,6 +55,11 @@ async function recordCompletedOnChain(id: string): Promise<void> {
       p.destChain,
       p.recipientLabel ?? undefined,
     )
+
+    // A bridged payment finishes here, not in the send route, so this is the only
+    // place it can earn. Keyed by payment id, so if the send route already awarded
+    // it this is a no-op.
+    void awardXp(p.senderId, 'PAYMENT_SENT', id)
   } catch (err) {
     console.error(`[payments/${id}/mint] on-chain record failed:`, err)
   }
