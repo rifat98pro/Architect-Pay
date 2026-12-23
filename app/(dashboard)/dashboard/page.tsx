@@ -5,7 +5,7 @@ import { HUB_CHAIN } from '@/lib/cctp-chains'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/auth-context'
 import { formatUSDC, truncateAddress } from '@/lib/utils'
-import { RefreshCw, ArrowDownCircle, ArrowUpCircle, CreditCard, Rocket, Building2, Users, Banknote, X } from 'lucide-react'
+import { RefreshCw, ArrowDownCircle, ArrowUpCircle, CreditCard, Rocket, Building2, Users, Banknote, X, Trophy, ChevronRight } from 'lucide-react'
 import DepositModal from '@/components/deposit-modal'
 import OnrampModal from '@/components/onramp-modal'
 import { useTheme } from '@/context/theme-context'
@@ -27,6 +27,9 @@ export default function DashboardPage() {
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
   const [wallet, setWallet]            = useState<WalletData | null>(null)
+  // Reading your XP is also what grants the daily login, so opening the dashboard
+  // is the earning action - the user does not have to visit the leaderboard first.
+  const [xp, setXp]                    = useState<{ total: number; rank: number; earnedToday: boolean } | null>(null)
   const [loading, setLoading]          = useState(true)
   const [refreshing, setRefreshing]    = useState(false)
   const [depositOpen,   setDepositOpen]   = useState(false)
@@ -89,6 +92,11 @@ export default function DashboardPage() {
     fetch('/api/wallet/balance')
       .then(async (r) => { const data = await r.json(); if (r.ok) applyWallet(data) })
       .finally(() => setLoading(false))
+
+    fetch('/api/xp/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d) setXp({ total: d.total, rank: d.rank, earnedToday: d.earnedToday }) })
+      .catch(() => {})
   }, [user?.id])
 
   async function refresh() {
@@ -272,6 +280,77 @@ export default function DashboardPage() {
           ))}
         </div>
       </div>
+
+      {/* XP campaign. Sits directly under Move Money because it rewards exactly the
+          actions above it - the point is to be seen on the way to sending money. */}
+      <button
+        onClick={() => router.push('/leaderboard')}
+        className="group relative w-full overflow-hidden rounded-2xl border p-5 text-left transition hover:-translate-y-0.5"
+        style={{
+          borderColor: 'rgba(234,179,8,0.35)',
+          background: theme === 'light'
+            ? 'linear-gradient(110deg, #fffbeb 0%, #ecfeff 60%, #ffffff 100%)'
+            : 'linear-gradient(110deg, rgba(234,179,8,0.14) 0%, rgba(42,171,171,0.12) 55%, rgba(18,32,49,0.6) 100%)',
+        }}
+      >
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full blur-2xl transition-opacity group-hover:opacity-100"
+          style={{ background: 'rgba(234,179,8,0.25)', opacity: 0.7 }}
+        />
+
+        <span className="relative flex items-center gap-4">
+          <span
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+            style={{ background: 'rgba(234,179,8,0.18)', color: '#eab308' }}
+          >
+            <Trophy className="h-5 w-5" />
+          </span>
+
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: '#eab308' }}>
+                Live now
+              </span>
+              <span className="text-sm font-bold" style={{ color: theme === 'light' ? '#0b1e47' : '#ffffff' }}>
+                Architect Pay XP Campaign
+              </span>
+              {xp?.earnedToday && (
+                <span
+                  className="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                  style={{ background: 'rgba(234,179,8,0.2)', color: '#eab308' }}
+                >
+                  +5 XP today
+                </span>
+              )}
+            </span>
+            <span className="mt-1 block text-xs leading-relaxed" style={{ color: theme === 'light' ? '#637d96' : '#8faab8' }}>
+              {xp
+                ? <>You&apos;re ranked <strong style={{ color: '#eab308' }}>#{xp.rank}</strong>. Explore the leaderboard to see how you compare.</>
+                : <>Earn XP for payments, payroll and simply opening the app. Explore the leaderboard to see where you rank.</>}
+            </span>
+          </span>
+
+          {/* The balance is the hook, so it gets the weight - the chevron only hints
+              that this goes somewhere. */}
+          <span className="flex shrink-0 items-center gap-3">
+            {xp && (
+              <span className="text-right">
+                <span className="block text-xl font-bold leading-none tabular-nums" style={{ color: '#eab308' }}>
+                  {xp.total.toLocaleString()}
+                </span>
+                <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wider" style={{ color: theme === 'light' ? '#8694a1' : '#8faab8' }}>
+                  XP
+                </span>
+              </span>
+            )}
+            <ChevronRight
+              className="h-5 w-5 transition group-hover:translate-x-0.5"
+              style={{ color: '#eab308' }}
+            />
+          </span>
+        </span>
+      </button>
 
       {depositOpen && (
         <DepositModal onClose={() => setDepositOpen(false)} onSuccess={refresh} walletAddress={wallet?.address} />

@@ -1,7 +1,6 @@
 'use client'
 
 import { SessionProvider, useSession, signOut } from 'next-auth/react'
-import { clearTabSession } from '@/lib/tab-session-client'
 
 interface AuthUser {
   id: string
@@ -36,8 +35,7 @@ export function useAuth(): AuthContextValue {
         }
       : null,
     loading: status === 'loading',
-    // Clearing the cookie is not enough now: this tab holds its own token.
-    logout:  () => { clearTabSession(); return signOut({ callbackUrl: '/login' }) },
+    logout:  () => signOut({ callbackUrl: '/login' }),
     refresh: () => update().then(() => {}),
   }
 }

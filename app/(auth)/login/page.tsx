@@ -5,7 +5,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Loader2, Eye, EyeOff } from 'lucide-react'
-import { clearTabSession, bootstrapTabSession } from '@/lib/tab-session-client'
 
 export default function LoginPage() {
   const [tab, setTab]               = useState<'google' | 'email'>('google')
@@ -38,9 +37,6 @@ export default function LoginPage() {
   // Clearing the session first makes this a sign-in rather than a link.
   async function handleGoogle() {
     setLoading(true)
-    // This tab may already be signed in as someone else; drop its token so the
-    // new account takes effect here instead of the old one persisting.
-    clearTabSession()
     if (session) await signOut({ redirect: false })
     await signIn('google', { callbackUrl: '/dashboard' })
   }
@@ -49,14 +45,11 @@ export default function LoginPage() {
     e.preventDefault()
     setError('')
     setLoading(true)
-    clearTabSession()
     const res = await signIn('credentials', { identifier, password, redirect: false })
     setLoading(false)
     if (res?.error) {
       setError('Invalid email or password')
     } else {
-      // Claim this tab for the account that just signed in, before leaving the page.
-      await bootstrapTabSession()
       window.location.href = '/dashboard'
     }
   }
